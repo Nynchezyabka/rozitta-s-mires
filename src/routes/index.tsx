@@ -3,6 +3,7 @@ import { normSearch, matchesAll } from "@/lib/search";
 import { DueBadge, LocationPath } from "@/components/BoxBits";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ROOMS, roomForLocation } from "@/lib/rooms";
 import { useQueries } from "@tanstack/react-query";
 import { householdQuery, setToken, useHouses, useToken } from "@/lib/household";
 import { Search, Plus } from "lucide-react";
@@ -53,8 +54,12 @@ function Home({ d }: { d: HouseholdData }) {
   }, [d.items]);
   const query = normSearch(q);
   const hits = query ? d.items.filter((it) => matchesAll(`${it.name} ${it.author ?? ""} ${it.category ?? ""}`, query)) : [];
+  const [roomFilter, setRoomFilter] = useState<string | null>(null);
+  const roomOf = useMemo(() => Object.fromEntries(d.boxes.map((b) => [b.id, roomForLocation(b.location)?.key ?? "other"])), [d.boxes]);
+  const roomChips = ROOMS.map((r) => ({ r, n: d.boxes.filter((b) => roomOf[b.id] === r.key).length })).filter((x) => x.n > 0);
   const boxes = d.boxes.filter((b) => {
     if (groupFilter && b.group_id !== groupFilter) return false;
+    if (roomFilter && roomOf[b.id] !== roomFilter) return false;
     if (!query) return true;
     return String(b.number) === query || matchesAll(`${b.note ?? ""} ${b.kid_size ?? ""} ${b.kid_season ?? ""} ${b.location ?? ""} ${gmap[b.group_id ?? ""]?.name ?? ""}`, query);
   });
@@ -191,6 +196,16 @@ function Home({ d }: { d: HouseholdData }) {
         </div>
       )}
 
+      {roomChips.length > 1 && (
+        <div className="flex gap-2 overflow-x-auto pb-1" aria-label="Комнаты">
+          <button onClick={() => setRoomFilter(null)} className={`shrink-0 rounded-full px-3 py-1 text-sm ${!roomFilter ? "bg-primary text-primary-foreground" : "bg-card"}`}>🏠 Все комнаты</button>
+          {roomChips.map(({ r, n }) => (
+            <button key={r.key} onClick={() => setRoomFilter(roomFilter === r.key ? null : r.key)} className={`shrink-0 rounded-full px-3 py-1 text-sm ${roomFilter === r.key ? "bg-primary text-primary-foreground" : "bg-card"}`}>
+              {r.icon} {r.title} · {n}
+            </button>
+          ))}
+        </div>
+      )}
       {d.boxes.length > 0 && (
         <div className="flex gap-2 overflow-x-auto pb-1">
           <button onClick={() => setGroupFilter(null)} className={`shrink-0 rounded-full px-3 py-1 text-sm ${!groupFilter ? "bg-foreground text-background" : "bg-card"}`}>

@@ -11,7 +11,7 @@ import { CHAPTERS, TIPS, type Tip } from "@/lib/grimoire";
 import { deleteNote, saveNote } from "@/lib/store";
 import type { HouseholdData } from "@/lib/store";
 
-const T = "Гримуар · Топи Розитты";
+const T = "Хозяйственная тетрадь · Топи Розитты";
 const D = "Советы о порядке для уставших глазами архитектора и общие заметки дома.";
 export const Route = createFileRoute("/grimoire")({
   validateSearch: (search: Record<string, unknown>): { note?: string } => typeof search["note"] === "string" ? { note: search["note"] } : {},
@@ -31,9 +31,9 @@ function Grimoire({ d, token, noteId }: { d: HouseholdData; token: string; noteI
   const [tab, setTab] = useState<"tips" | "notes">(noteId ? "notes" : "tips");
   return (
     <div className="space-y-4 pt-2">
-      <h1 className="font-display text-xl text-primary">📖 Гримуар</h1>
+      <h1 className="font-display text-xl text-primary">📖 Хозяйственная тетрадь</h1>
       <div className="grid grid-cols-2 gap-1 rounded-2xl bg-secondary p-1">
-        {([["tips", "Советы"], ["notes", `Заметки · ${d.notes.length}`]] as const).map(([k, l]) => (
+        {([["tips", "Советы по порядку"], ["notes", `Заметки дома · ${d.notes.length}`]] as const).map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)} className={`rounded-xl py-2 text-sm font-semibold ${tab === k ? "bg-primary text-primary-foreground" : "text-secondary-foreground"}`}>{l}</button>
         ))}
       </div>
@@ -132,7 +132,7 @@ function Notes({ d, token, noteId }: { d: HouseholdData; token: string; noteId: 
   return (
     <div className="space-y-3">
       <Button className="h-12 w-full" onClick={() => setEdit({ title: "", body: "" })}><Plus className="h-4 w-4" /> Новая заметка</Button>
-      {d.notes.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">🕸️ Пока пусто. Заметки видят все хранители ключей.</p>}
+      {d.notes.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">🕸️ Пока пусто. Сюда — важное о доме: пароли, размеры фильтров, инструкции. Вещи без сундука записывайте в комнате на вкладке «Дом». Заметки видят все хранители ключей.</p>}
       {d.notes.map((n) => (
         <button key={n.id} onClick={() => setEdit({ id: n.id, title: n.title, body: n.body })} className="block w-full rounded-2xl bg-card p-4 text-left">
           <p className="font-semibold">{n.title || "Без названия"}</p>

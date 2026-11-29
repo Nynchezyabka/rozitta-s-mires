@@ -39,3 +39,12 @@ describe("rooms", () => {
     for (const box of list) expect(assigned.filter((b) => b === box)).toHaveLength(1);
   });
 });
+
+import { roomForLocation as rfl } from "./rooms";
+import { test as t2, expect as e2 } from "vitest";
+t2("everyday room names map to their rooms", () => {
+  e2(rfl("Спальня / тумбочка")?.key).toBe("bedroom");
+  e2(rfl("Прихожая / антресоль")?.key).toBe("wardrobe");
+  e2(rfl("Книги и кабинет")?.key).toBe("library");
+  e2(rfl("Библиотека фолиантов")?.key).toBe("library");
+});

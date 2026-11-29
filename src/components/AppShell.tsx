@@ -90,10 +90,10 @@ function MoreMenu() {
       <DropdownMenuContent align="end" className="z-50 w-60 border-2 border-primary/60 bg-card">
         <p className="px-2 pb-1 pt-2 text-[10px] uppercase tracking-wide text-muted-foreground">Магия болот</p>
         <DropdownMenuItem asChild><Link to="/garden"><img src={gardenKey} alt="" width={816} height={816} className="pixel mr-2 h-6 w-6" />Таинственный сад</Link></DropdownMenuItem>
-        <DropdownMenuItem asChild><Link to="/grimoire"><BookOpen className="mr-2 h-4 w-4" />Гримуар</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild><Link to="/grimoire"><BookOpen className="mr-2 h-4 w-4" />Хозяйственная тетрадь</Link></DropdownMenuItem>
         <DropdownMenuSeparator />
         <p className="px-2 pb-1 pt-2 text-[10px] uppercase tracking-wide text-muted-foreground">Семья и сундуки</p>
-        <DropdownMenuItem asChild><Link to="/family"><Users className="mr-2 h-4 w-4" />Подключить телефон</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild><Link to="/family"><Users className="mr-2 h-4 w-4" />Семья и дом</Link></DropdownMenuItem>
         <DropdownMenuItem asChild><Link to="/wardrobe"><span className="mr-2 w-4 text-center">👗</span>Гардероб</Link></DropdownMenuItem>
         <DropdownMenuItem asChild><Link to="/stickers"><Printer className="mr-2 h-4 w-4" />Наклейки</Link></DropdownMenuItem>
         <DropdownMenuItem asChild><Link to="/trash"><Trash2 className="mr-2 h-4 w-4" />Корзина</Link></DropdownMenuItem>
@@ -116,8 +116,8 @@ const nav = [
 
 const more = [
   { to: "/garden", label: "Таинственный сад", icon: Sprout },
-  { to: "/grimoire", label: "Гримуар", icon: BookOpen },
-  { to: "/family", label: "Подключить телефон", icon: Users },
+  { to: "/grimoire", label: "Хозяйственная тетрадь", icon: BookOpen },
+  { to: "/family", label: "Семья и дом", icon: Users },
   { to: "/wardrobe", label: "Гардероб", icon: Shirt },
   { to: "/stickers", label: "Наклейки", icon: Printer },
   { to: "/trash", label: "Корзина", icon: Trash2 },

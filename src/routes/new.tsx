@@ -244,7 +244,7 @@ function Wizard({ d, token }: { d: HouseholdData; token: string }) {
       {step === 3 && (
         <div className="space-y-4">
           <h1 className="font-display text-2xl font-bold">Где стоит?</h1>
-          <p className="text-sm text-muted-foreground">Можно путём: Спальня / Шкаф / Полка 3</p>
+          <p className="text-sm text-muted-foreground">Где физически стоит сундук. Можно путём: Спальня / Шкаф / Полка 3</p>
           <LocationInput value={place} onChange={setPlace} known={d.boxes.map((b) => b.location)} />
           <Button className="h-14 w-full rounded-2xl text-base" onClick={() => setStep(4)}>
             Дальше
@@ -257,6 +257,7 @@ function Wizard({ d, token }: { d: HouseholdData; token: string }) {
       {step === 4 && (
         <div className="space-y-4">
           <h1 className="font-display text-2xl font-bold">Какая группа?</h1>
+          <p className="text-sm text-muted-foreground">Группа — это тема содержимого и цвет наклейки, а не комната. Посуда может быть в группе «Кухня», даже если стоит на балконе.</p>
           {newGroup ? (
             <div className="space-y-2 rounded-2xl bg-card p-3">
               <p className="text-base">🐸 Кажется, для этого сундука нужна новая группа: <b>{newGroup}</b></p>
@@ -273,7 +274,7 @@ function Wizard({ d, token }: { d: HouseholdData; token: string }) {
           <Button className="h-14 w-full rounded-2xl text-base" disabled={busy} onClick={save}>
             {busy ? "Сохраняю…" : "Запереть сундучок"}
           </Button>
-          <button className="w-full text-sm text-muted-foreground" onClick={() => setStep(2)}>
+          <button className="w-full text-sm text-muted-foreground" onClick={() => setStep(3)}>
             ← назад к месту
           </button>
         </div>

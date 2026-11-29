@@ -5,13 +5,14 @@ import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { setToken, type HouseholdData } from "@/lib/household";
+import { HouseSwitcher } from "@/components/HouseSwitcher";
 
 export const Route = createFileRoute("/family")({
   head: () => ({
     meta: [
-      { title: "Семья · Топи Розитты" },
+      { title: "Семья и дом · Топи Розитты" },
       { name: "description", content: "Пригласите родных по ссылке или QR-коду — без почты и паролей." },
-      { property: "og:title", content: "Семья · Топи Розитты" },
+      { property: "og:title", content: "Семья и дом · Топи Розитты" },
       { property: "og:description", content: "Пригласите родных по ссылке или QR-коду." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/family")({
   component: () => <AppShell>{(d, t) => <Family d={d} token={t} />}</AppShell>,
 });
 
-function Family({ token }: { d: HouseholdData; token: string }) {
+function Family({ d, token }: { d: HouseholdData; token: string }) {
   const [qr, setQr] = useState("");
   const link = typeof window !== "undefined" ? `${location.origin}/join/${token}` : "";
   useEffect(() => {
@@ -28,7 +29,13 @@ function Family({ token }: { d: HouseholdData; token: string }) {
   }, [link]);
   return (
     <div className="space-y-5 pt-2">
-      <h1 className="font-display text-2xl font-bold">Подключить телефон</h1>
+      <h1 className="font-display text-2xl font-bold">Семья и дом</h1>
+      <section className="space-y-2 rounded-3xl bg-card p-4">
+        <p className="font-semibold">Этот дом</p>
+        <p className="text-sm text-muted-foreground">Нажмите, чтобы переименовать, переключиться на другой дом или добавить новый.</p>
+        <HouseSwitcher token={token} name={d.household.name} />
+      </section>
+      <h2 className="font-semibold">Подключить телефон</h2>
       <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
         <li>На втором телефоне откройте камеру.</li>
         <li>Наведите её на этот код и откройте ссылку.</li>

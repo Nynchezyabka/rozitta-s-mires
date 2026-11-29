@@ -53,7 +53,7 @@ function RoomPage({ r, d, token }: { r: Room; d: HouseholdData; token: string })
         {!boxes.length && <p className="text-sm text-muted-foreground">Пока нет. {r.words[0] ? `Напишите в «Где стоит», например, «${r.title}».` : ""}</p>}
         {r.key !== "other" && <Button asChild variant="outline" className="h-11 w-full"><Link to="/new" search={{ place: r.title }}><Plus />Новый сундук сюда</Link></Button>}
       </section>
-      {notes && <section className="space-y-2 border-t border-border pt-4"><h2 className="font-semibold">Быстрые заметки без сундука</h2><SpacePage s={notes} token={token} /></section>}
+      {notes && <section className="space-y-2 border-t border-border pt-4"><h2 className="font-semibold">Вещи без сундука в этой комнате</h2><p className="text-xs text-muted-foreground">Например: стремянка за дверью, гладильная доска. Важные записи о доме — в «Хозяйственной тетради».</p><SpacePage s={notes} token={token} /></section>}
     </div>
   );
 }

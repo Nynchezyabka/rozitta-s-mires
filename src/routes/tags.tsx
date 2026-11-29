@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { getClothes } from "@/lib/store";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
@@ -53,6 +55,8 @@ function Tags({ d, token }: { d: HouseholdData; token: string }) {
     } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   };
   const cloud = useMemo(() => tagCounts(d.items), [d.items]);
+  const clothes = useQuery({ queryKey: ["clothes", token], queryFn: () => getClothes({ data: { token } }), staleTime: 60_000 });
+  const clothCount = clothes.data?.length ?? 0;
   const [open, setOpen] = useState<string | null>(null);
   const [, bump] = useState(0);
   const [ready, setReady] = useState(false);
@@ -80,6 +84,7 @@ function Tags({ d, token }: { d: HouseholdData; token: string }) {
   return (
     <div className="space-y-4 pt-2">
       <h1 className="font-display text-xl text-primary">📋 Вещи</h1>
+      {clothCount > 0 && <Link to="/wardrobe" className="flex items-center justify-between gap-2 rounded-2xl bg-card px-4 py-3 text-sm"><span className="min-w-0">👗 Одежда и обувь · {clothCount} — живут в Гардеробе</span><span className="shrink-0 text-primary">→</span></Link>}
       {d.items.length === 0 ? (
         <p className="rounded-2xl bg-card p-4 text-muted-foreground">Вещей пока нет. Добавьте сундук — и список появится здесь.</p>
       ) : (
