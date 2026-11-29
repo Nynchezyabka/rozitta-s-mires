@@ -71,6 +71,15 @@ export async function renameHousehold({ data }: { data: Tok & { name: string } }
   return { ok: true };
 }
 
+export async function getAddress({ data }: { data: Tok }) {
+  return (await rpc<string | null>("k_address", { _token: data.token })) ?? "";
+}
+
+export async function setAddress({ data }: { data: Tok & { address: string } }) {
+  await rpc("k_set_address", { _token: data.token, _address: data.address });
+  return { ok: true };
+}
+
 export async function saveGroup({ data }: { data: Tok & { id?: string; name: string; color: string; icon: string; position?: number } }) {
   await rpc("k_save_group", { _token: data.token, _id: data.id ?? null, _name: data.name, _color: data.color, _icon: data.icon, _position: data.position ?? null });
   return { ok: true };

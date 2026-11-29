@@ -183,18 +183,21 @@ export type Database = {
       }
       households: {
         Row: {
+          address: string | null
           created_at: string
           id: string
           name: string
           token: string
         }
         Insert: {
+          address?: string | null
           created_at?: string
           id?: string
           name?: string
           token?: string
         }
         Update: {
+          address?: string | null
           created_at?: string
           id?: string
           name?: string
@@ -378,6 +381,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      k_address: { Args: { _token: string }; Returns: string }
       k_clothes: { Args: { _token: string }; Returns: Json }
       k_create_household: { Args: { _name: string }; Returns: string }
       k_decide_box: {
@@ -456,6 +460,10 @@ export type Database = {
           _token: string
         }
         Returns: string
+      }
+      k_set_address: {
+        Args: { _address: string; _token: string }
+        Returns: undefined
       }
       k_things: { Args: { _token: string }; Returns: Json }
       k_trash: { Args: { _token: string }; Returns: Json }

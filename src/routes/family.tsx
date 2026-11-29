@@ -6,6 +6,9 @@ import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { setToken, type HouseholdData } from "@/lib/household";
 import { HouseSwitcher } from "@/components/HouseSwitcher";
+import { Input } from "@/components/ui/input";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { getAddress, setAddress } from "@/lib/store";
 
 export const Route = createFileRoute("/family")({
   head: () => ({
@@ -23,6 +26,18 @@ export const Route = createFileRoute("/family")({
 
 function Family({ d, token }: { d: HouseholdData; token: string }) {
   const [qr, setQr] = useState("");
+  const qc = useQueryClient();
+  const addr = useQuery({ queryKey: ["address", token], queryFn: () => getAddress({ data: { token } }) });
+  const [address, setAddr] = useState<string | null>(null);
+  const shown = address ?? addr.data ?? "";
+  const saveAddress = async () => {
+    try {
+      await setAddress({ data: { token, address: shown } });
+      await qc.invalidateQueries({ queryKey: ["address", token] });
+      setAddr(null);
+      toast.success("Адрес сохранён");
+    } catch (e) { toast.error((e as Error).message); }
+  };
   const link = typeof window !== "undefined" ? `${location.origin}/join/${token}` : "";
   useEffect(() => {
     QRCode.toDataURL(link, { width: 480, margin: 1 }).then(setQr);
@@ -34,6 +49,9 @@ function Family({ d, token }: { d: HouseholdData; token: string }) {
         <p className="font-semibold">Этот дом</p>
         <p className="text-sm text-muted-foreground">Нажмите, чтобы переименовать, переключиться на другой дом или добавить новый.</p>
         <HouseSwitcher token={token} name={d.household.name} />
+        <label className="block pt-2 text-sm font-medium" htmlFor="house-address">Адрес</label>
+        <Input id="house-address" value={shown} onChange={(e) => setAddr(e.target.value)} placeholder="Город, улица, дом, квартира" className="h-12" />
+        {address !== null && address !== (addr.data ?? "") && <Button className="h-11 w-full" onClick={saveAddress}>Сохранить адрес</Button>}
       </section>
       <h2 className="font-semibold">Подключить телефон</h2>
       <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
