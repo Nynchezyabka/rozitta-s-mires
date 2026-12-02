@@ -162,11 +162,12 @@ function SideNav() {
   );
 }
 
-export function AppShell({ children, garden = false }: { children: (d: NonNullable<ReturnType<typeof useHousehold>["data"]>, token: string) => ReactNode; garden?: boolean }) {
+export function AppShell({ children, garden = false, local }: { children?: (d: NonNullable<ReturnType<typeof useHousehold>["data"]>, token: string) => ReactNode; garden?: boolean; /** Page that needs no house data: always shown, even offline or before a house exists. */ local?: ReactNode }) {
   const { token, data, isLoading, error } = useHousehold();
   const { offline, savedAt } = useOffline(token ?? "");
   const boxes = data?.boxes.length;
   useEffect(() => { if (boxes !== undefined) initUpdates(boxes); }, [boxes]);
+  if (local && !token) return <main className="mx-auto max-w-2xl px-4 py-6">{token === null && <Link to="/" className="mb-3 inline-block text-sm text-primary underline">← На главную</Link>}{local}</main>;
   if (token === undefined) return <div className="min-h-screen" />;
   if (!token) return <Welcome foreignBox={window.location.pathname.startsWith("/box/")} />;
   return (
@@ -189,9 +190,10 @@ export function AppShell({ children, garden = false }: { children: (d: NonNullab
       </header>
       <main className={`relative z-[1] mx-auto px-4 ${garden ? "max-w-2xl" : "lg:max-w-6xl lg:px-8"}`}>
         {offline && <div role="status" className="my-3 border-l-4 border-warning bg-card p-3 text-sm text-foreground">Нет связи — только чтение.{savedAt ? ` Копия на ${new Date(savedAt).toLocaleString("ru-RU")}.` : " Показаны последние загруженные данные."}</div>}
-        {isLoading && <p className="py-10 text-center text-muted-foreground">Загружаю…</p>}
-        {error && <p className="py-10 text-center text-destructive">{(error as Error).message}</p>}
-        {data && children(data, token)}
+        {local}
+        {!local && isLoading && <p className="py-10 text-center text-muted-foreground">Загружаю…</p>}
+        {!local && error && <p className="py-10 text-center text-destructive">{(error as Error).message}</p>}
+        {!local && data && children?.(data, token)}
       </main>
       {!garden && <SwampDecor />}
       <nav aria-label="Основные разделы" className="fixed inset-x-0 bottom-0 z-10 lg:hidden border-t bg-card rounded-t-3xl border-t-2 border-primary/60 shadow-[0_-6px_24px_-6px_var(--primary)]">

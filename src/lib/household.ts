@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { getHousehold } from "./store";
-import { clearOfflineHouse } from "./offline-store";
+import { clearOfflineHouse, isConnectionError } from "./offline-store";
 
 const KEY = "korobki-token";
 const listeners = new Set<(t: string | null) => void>();
@@ -61,7 +61,9 @@ export function useToken() {
 }
 
 export const householdQuery = (token: string) =>
-  queryOptions({ queryKey: ["household", token], queryFn: () => getHousehold({ data: { token } }) });
+  queryOptions({ queryKey: ["household", token], queryFn: () => getHousehold({ data: { token } }),
+    // Without a connection, show the message at once instead of «Загружаю…» during retries.
+    retry: (n, e) => n < 2 && !isConnectionError(e) && !/нет связи/i.test((e as Error)?.message ?? "") });
 
 export function useHousehold() {
   const token = useToken();

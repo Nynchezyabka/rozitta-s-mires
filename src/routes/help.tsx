@@ -11,7 +11,7 @@ export const Route = createFileRoute("/help")({
     { title: T }, { name: "description", content: D }, { property: "og:title", content: T },
     { property: "og:description", content: D }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
-  component: () => <AppShell>{() => <Help />}</AppShell>,
+  component: () => <AppShell local={<Help />} />,
 });
 
 const slug = (t: string) => "g-" + GUIDE.findIndex((g) => g.title === t);

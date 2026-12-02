@@ -21,7 +21,7 @@ export const Route = createFileRoute("/settings")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: () => <AppShell>{() => <Settings />}</AppShell>,
+  component: () => <AppShell local={<Settings />} />,
 });
 
 function Settings() {
