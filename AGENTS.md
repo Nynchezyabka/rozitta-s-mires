@@ -57,3 +57,4 @@ use the editor.
 - Offline reads use IndexedDB snapshots scoped by backend, household token and RPC; only transport failures fall back, writes require network, removing a house clears its snapshots. Why: no mixed homes, denied-access fallback or queued stale overwrites.
 - Pages that need no house data (Справка, Настройки) pass `local` to AppShell so they render offline and without a house. Why: help must never wait on the network.
 - Offline app-shell files use vite-plugin-pwa generateSW in dist/client, one guarded pwa.ts registrar, NetworkFirst HTML and hashed-asset precaching. No worker in dev, iframe or preview; sw=off unregisters only app workers. Why: published static use without trapping editor previews or messaging workers.
+- Photo capture needs two separate file inputs: one with `capture="environment"` for the device camera, one without it for the gallery. Why: a plain `image/*` input opens the Android photo picker with no camera at all.

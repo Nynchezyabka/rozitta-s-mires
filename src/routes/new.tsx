@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { suggestTag } from "@/lib/tags";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Camera, ClipboardPaste, Copy } from "lucide-react";
+import { Camera, ClipboardPaste, Copy, ImagePlus } from "lucide-react";
 import { toast } from "sonner";
 import { PhotoStrip } from "@/components/PhotoStrip";
 import { CreateGroup } from "@/components/CreateGroup";
@@ -57,6 +57,7 @@ function Wizard({ d, token }: { d: HouseholdData; token: string }) {
   const nav = useNavigate();
   const qc = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
+  const galleryRef = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState(1);
   const mode = "box" as const;
   const [photos, setPhotos] = useState<string[]>([]);
@@ -191,7 +192,8 @@ function Wizard({ d, token }: { d: HouseholdData; token: string }) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
+      <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
+      <input ref={galleryRef} type="file" accept="image/*" className="hidden" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
       {busy && step === 1 && <RozittaBubble phrases={BREWING} />}
       {step === 1 && (
         <div className="space-y-5">
@@ -213,9 +215,14 @@ function Wizard({ d, token }: { d: HouseholdData; token: string }) {
             </div>
           ) : (
             <div className={`flex gap-2 ${aiReady ? "flex-col" : "flex-col-reverse"}`}>
-              <Button variant={aiReady ? "default" : "secondary"} className={`${aiReady ? "h-20 text-lg" : "h-14"} w-full rounded-3xl font-display`} disabled={busy} onClick={() => fileRef.current?.click()}>
-                <Camera className="h-6 w-6" /> {busy ? (local ? "Модель думает…" : "Смотрю, что внутри…") : "Сделать фото"}
-              </Button>
+              <div className="flex flex-col gap-2">
+                <Button variant={aiReady ? "default" : "secondary"} className={`${aiReady ? "h-20 text-lg" : "h-14"} w-full rounded-3xl font-display`} disabled={busy} onClick={() => fileRef.current?.click()}>
+                  <Camera className="h-6 w-6" /> {busy ? (local ? "Модель думает…" : "Смотрю, что внутри…") : "Снять на камеру"}
+                </Button>
+                <Button variant="ghost" className="h-12 w-full rounded-2xl border border-dashed border-border text-base" disabled={busy} onClick={() => galleryRef.current?.click()}>
+                  <ImagePlus className="h-5 w-5" /> Выбрать фото из галереи
+                </Button>
+              </div>
               <Button variant={aiReady ? "secondary" : "default"} className={`${aiReady ? "h-14" : "h-20 text-lg"} w-full rounded-3xl font-display`} disabled={busy} onClick={() => setPasting(true)}>
                 <ClipboardPaste className="h-6 w-6" /> Вставить список
               </Button>
@@ -231,9 +238,14 @@ function Wizard({ d, token }: { d: HouseholdData; token: string }) {
           <h1 className="font-display text-2xl font-bold">Всё верно?</h1>
           {photo && <img src={photo} alt="" className="max-h-56 w-full rounded-2xl object-cover" />}
           <PhotoStrip value={photos} onChange={setPhotos} />
-          <Button variant="secondary" className="h-12 w-full rounded-2xl" disabled={busy} onClick={() => fileRef.current?.click()}>
-            <Camera className="h-5 w-5" /> {busy ? (local ? "Модель думает…" : "Смотрю…") : "Распознать новое фото"}
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="secondary" className="h-12 flex-1 rounded-2xl" disabled={busy} onClick={() => fileRef.current?.click()}>
+              <Camera className="h-5 w-5" /> {busy ? (local ? "Модель думает…" : "Смотрю…") : "Снять и распознать"}
+            </Button>
+            <Button variant="secondary" className="h-12 flex-1 rounded-2xl" disabled={busy} onClick={() => galleryRef.current?.click()}>
+              <ImagePlus className="h-5 w-5" /> Из галереи
+            </Button>
+          </div>
           {localWait}
           <ItemsEditor items={items} onChange={setItems} />
           <Button className="h-14 w-full rounded-2xl text-base" onClick={() => setStep(3)}>
