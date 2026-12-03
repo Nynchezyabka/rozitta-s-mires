@@ -13,7 +13,12 @@ export function PhotoSync({ token }: { token: string }) {
   const [status, setStatus] = useState("");
   const qc = useQueryClient();
   const refresh = async () => setCount((await listPhotos(token)).filter((b) => !b.boxId.startsWith("draft:")).reduce((n, b) => n + Object.keys(b.images).length, 0));
-  useEffect(() => { setAuto(automaticPhotos()); void refresh(); }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    setAuto(automaticPhotos()); void refresh();
+    const update = () => { void refresh(); };
+    window.addEventListener("rozitta-photos-synced", update);
+    return () => window.removeEventListener("rozitta-photos-synced", update);
+  }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
   const sync = async () => {
     setStatus("Подключаюсь…");
     try { await syncBoxPhotos(token, setStatus); await qc.invalidateQueries({ queryKey: ["household", token] }); toast.success("Фото отправлены в хранилище дома"); }

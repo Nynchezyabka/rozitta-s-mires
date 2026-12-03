@@ -170,6 +170,7 @@ export async function syncBoxPhotos(token: string, progress?: (message: string) 
       const latest = await getPhotos(token, batch.boxId);
       if (JSON.stringify(latest?.paths) === JSON.stringify(batch.paths)) await removePhotos(token, batch.boxId);
     }
+    window.dispatchEvent(new CustomEvent("rozitta-photos-synced", { detail: token }));
     return sent;
   } finally { syncing = false; }
 }

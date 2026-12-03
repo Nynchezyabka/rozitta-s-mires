@@ -69,6 +69,11 @@ export const householdQuery = (token: string) =>
 export function useHousehold() {
   const token = useToken();
   const q = useQuery({ ...householdQuery(token ?? ""), enabled: !!token });
+  useEffect(() => {
+    const refreshed = (event: Event) => { if ((event as CustomEvent<string>).detail === token) void q.refetch(); };
+    window.addEventListener("rozitta-photos-synced", refreshed);
+    return () => window.removeEventListener("rozitta-photos-synced", refreshed);
+  }, [token, q.refetch]);
   return { token, ...q };
 }
 
