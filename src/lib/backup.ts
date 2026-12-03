@@ -25,7 +25,7 @@ export const readDevice = (): Record<string, string> =>
   Object.fromEntries(DEVICE_KEYS.map((k) => [k, localStorage.getItem(k)]).filter((e): e is [string, string] => e[1] != null));
 
 export function toJson(d: HouseholdData, device?: Record<string, string>): string {
-  const boxes = d.boxes.map(({ photo_url: _u, photo_urls: _us, ...b }) => b);
+  const boxes = d.boxes.map(({ photo_url: _u, photo_urls: _us, photo_url_by_path: _map, ...b }) => ({ ...b, photo_paths: b.photo_paths.filter((p) => !p.startsWith("local:")) }));
   return JSON.stringify({ app: "rozittas-mires", exported_at: new Date().toISOString(), household: d.household, groups: d.groups, boxes, items: d.items, notes: d.notes, ...(device ? { device } : {}) }, null, 2);
 }
 

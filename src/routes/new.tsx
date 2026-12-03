@@ -46,7 +46,7 @@ export const Route = createFileRoute("/new")({
 function Steps({ n }: { n: number }) {
   return (
     <div className="flex gap-1.5 py-2">
-      {[1, 2, 3, 4].map((i) => (
+      {[1, 2, 3].map((i) => (
         <div key={i} className={`h-1.5 flex-1 rounded-full ${i <= n ? "bg-primary" : "bg-muted"}`} />
       ))}
     </div>
@@ -75,7 +75,7 @@ function Wizard({ d, token }: { d: HouseholdData; token: string }) {
     if (!newGroup) return;
     setBusy(true);
     try {
-      await saveGroup({ data: { token, name: newGroup, color: GROUP_COLORS[d.groups.length % GROUP_COLORS.length]!, icon: suggestIcons(newGroup)[0] ?? "📦", position: d.groups.length } });
+      await saveGroup({ data: { token, name: newGroup, color: GROUP_COLORS[d.groups.length % GROUP_COLORS.length] ?? "", icon: suggestIcons(newGroup)[0] ?? "📦", position: d.groups.length } });
       const fresh = await getHousehold({ data: { token } });
       qc.setQueryData(["household", token], fresh);
       const g = fresh.groups.find((x) => x.name === newGroup);
@@ -255,21 +255,8 @@ function Wizard({ d, token }: { d: HouseholdData; token: string }) {
       )}
       {step === 3 && (
         <div className="space-y-4">
-          <h1 className="font-display text-2xl font-bold">Где стоит?</h1>
-          <p className="text-sm text-muted-foreground">Где физически стоит сундук. Можно путём: Спальня / Шкаф / Полка 3</p>
-          <LocationInput value={place} onChange={setPlace} known={d.boxes.map((b) => b.location)} />
-          <Button className="h-14 w-full rounded-2xl text-base" onClick={() => setStep(4)}>
-            Дальше
-          </Button>
-          <button className="w-full text-sm text-muted-foreground" onClick={() => setStep(2)}>
-            ← назад к списку
-          </button>
-        </div>
-      )}
-      {step === 4 && (
-        <div className="space-y-4">
-          <h1 className="font-display text-2xl font-bold">Какая группа?</h1>
-          <p className="text-sm text-muted-foreground">Группа — это тема содержимого и цвет наклейки, а не комната. Посуда может быть в группе «Кухня», даже если стоит на балконе.</p>
+          <h1 className="font-display text-2xl font-bold">Оформляем сундук</h1>
+          <h2 className="font-semibold">Наклейка · тема содержимого</h2>
           {newGroup ? (
             <div className="space-y-2 rounded-2xl bg-card p-3">
               <p className="text-base">🐸 Кажется, для этого сундука нужна новая группа: <b>{newGroup}</b></p>
@@ -278,16 +265,20 @@ function Wizard({ d, token }: { d: HouseholdData; token: string }) {
           ) : group && <p className="text-sm text-muted-foreground">Предлагаю: {group.icon} {group.name}</p>}
           <GroupPicker groups={d.groups} value={groupId} onChange={setGroupId} />
           <CreateGroup groups={d.groups} token={token} onCreated={setGroupId} />
+          <Button variant={groupId === null ? "secondary" : "ghost"} onClick={() => setGroupId(null)}>Без группы</Button>
           {isKids(group) && <KidsPicker size={kidSize} season={kidSeason} onSize={setKidSize} onSeason={setKidSeason} />}
+          <h2 className="font-semibold">Где стоит</h2>
+          <LocationInput value={place} onChange={setPlace} known={d.boxes.map((b) => b.location)} />
           <details className="rounded-2xl bg-card p-3" open={isLater(group) || !!decideBy}>
             <summary className="cursor-pointer text-sm font-medium">{isLater(group) ? "Решить до" : "Срок (необязательно)"}</summary>
             <Input type="date" value={decideBy} onChange={(e) => setDecideBy(e.target.value)} className="mt-2 h-12" />
           </details>
+          <p className="text-sm text-muted-foreground">Фото останется на этом устройстве. Отправка в облако — в «Копия и обновления»; сохранение списка требует связи.</p>
           <Button className="h-14 w-full rounded-2xl text-base" disabled={busy} onClick={save}>
             {busy ? "Сохраняю…" : "Запереть сундучок"}
           </Button>
-          <button className="w-full text-sm text-muted-foreground" onClick={() => setStep(3)}>
-            ← назад к месту
+          <button className="w-full text-sm text-muted-foreground" onClick={() => setStep(2)}>
+            ← назад к списку
           </button>
         </div>
       )}

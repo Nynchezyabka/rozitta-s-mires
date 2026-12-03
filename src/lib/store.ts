@@ -3,13 +3,16 @@ import { createClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { BoxConflictError, requireRevision } from "./box-conflict";
 import { assertOnline, offlineResources, readOffline } from "./offline-store";
+import { getPhotos, listPhotos, putPhotos, removePhotos, automaticPhotos } from "./local-photos";
+import { storageImage } from "./storage-image";
+import { missingSaveFunction, UPDATE_STORAGE } from "./save-error";
 
 /** Storage access scoped to one household: the token header is checked by storage policies. */
 const storages: Record<string, ReturnType<typeof createClient>> = {};
 function photos(token: string) {
   storages[token] ??= createClient(import.meta.env['VITE_SUPABASE_URL'], import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'], {
     auth: { persistSession: false, autoRefreshToken: false, storageKey: `kh-${token.slice(0, 6)}` },
-    global: { headers: { "x-household-token": token } },
+    global: { headers: { "x-household-token": token }, fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(30000) }) },
   });
   return storages[token].storage.from("photos");
 }
@@ -26,10 +29,12 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
 }
 
 async function rpcRequest<T>(fn: string, args: Record<string, unknown>): Promise<T> {
-  const { data, error } = await (supabase.rpc as unknown as (f: string, a: unknown) => Promise<{ data: T; error: { message: string } | null }>)(fn, args);
+  const request = (supabase.rpc as unknown as (f: string, a: unknown) => { abortSignal: (s: AbortSignal) => PromiseLike<{ data: T; error: { message: string } | null }> })(fn, args);
+  const { data, error } = await request.abortSignal(AbortSignal.timeout(30000));
   if (error) {
     console.error(`[база] ${fn}:`, error);
     const m = error.message ?? "";
+    if (missingSaveFunction(m)) throw new Error(UPDATE_STORAGE);
     if (m.includes("BOX_CONFLICT")) throw new BoxConflictError();
     if (/failed to fetch|networkerror|load failed|network request failed|fetch/i.test(m)) throw new Error("Не получилось — проверьте интернет");
     if (m.includes("Дом")) throw new Error(m);
@@ -41,7 +46,7 @@ async function rpcRequest<T>(fn: string, args: Record<string, unknown>): Promise
 export type HouseholdData = {
   household: { id: string; name: string };
   groups: { id: string; name: string; color: string; icon: string; position: number }[];
-  boxes: { id: string; number: number; revision?: number; group_id: string | null; photo_path: string | null; photo_url: string | null; photo_paths: string[]; photo_urls: string[]; note: string | null; decide_by: string | null; kid_size: string | null; kid_season: string | null; location: string | null; created_at: string }[];
+  boxes: { id: string; number: number; revision?: number; group_id: string | null; photo_path: string | null; photo_url: string | null; photo_paths: string[]; photo_urls: string[]; photo_url_by_path?: Record<string, string>; note: string | null; decide_by: string | null; kid_size: string | null; kid_season: string | null; location: string | null; created_at: string }[];
   notes: { id: string; title: string; body: string; updated_at: string }[];
   items: { id: string; box_id: string; name: string; kind: string; author: string | null; needs_review: boolean; category: string | null }[];
 };
@@ -57,12 +62,15 @@ export async function getHousehold({ data }: { data: Tok }): Promise<HouseholdDa
   const paths = [...new Set(r.boxes.flatMap((b) => b.photo_paths))];
   const urls: Record<string, string> = {};
   if (paths.length && navigator.onLine) {
-    const { data: signed } = await photos(data.token).createSignedUrls(paths, 60 * 60 * 6);
+    const { data: signed } = await photos(data.token).createSignedUrls(paths, 60 * 60 * 6).catch(() => ({ data: null }));
     for (const x of signed ?? []) if (x.path && x.signedUrl) urls[x.path] = x.signedUrl;
   }
+  const local = await listPhotos(data.token).catch(() => []);
   return { ...r, notes: r.notes ?? [], boxes: r.boxes.map((b) => {
+    const pending = local.find((x) => x.boxId === b.id);
+    if (pending) { b.photo_paths = pending.paths; Object.assign(urls, pending.images); }
     const photo_urls = b.photo_paths.map((p) => urls[p]).filter((u): u is string => !!u);
-    return { ...b, photo_url: photo_urls[0] ?? null, photo_urls };
+    return { ...b, photo_url: urls[b.photo_paths[0] ?? ""] ?? null, photo_urls, photo_url_by_path: Object.fromEntries(b.photo_paths.map((p) => [p, urls[p] ?? ""])) };
   }) };
 }
 
@@ -92,13 +100,13 @@ export async function deleteGroup({ data }: { data: Tok & { id: string } }) {
 
 export const MAX_PHOTOS = 5;
 
-async function uploadPhoto(token: string, dataUrl: string) {
+async function uploadPhoto(token: string, dataUrl: string, existingPath?: string) {
   assertOnline();
   const blob = await (await fetch(dataUrl)).blob();
   const hid = hids[token] ?? (await getHousehold({ data: { token } })).household.id;
-  const path = `${hid}/${crypto.randomUUID()}.jpg`;
+  const path = existingPath ?? `${hid}/${crypto.randomUUID()}.jpg`;
   const up = await photos(token).upload(path, blob, { contentType: "image/jpeg" });
-  if (up.error) throw new Error("Фото не сохранилось");
+  if (up.error && !(existingPath && /already exists|duplicate/i.test(up.error.message))) throw new Error(`Не удалось отправить фото в облако: ${up.error.message}. Локальная копия остаётся на устройстве.`);
   return path;
 }
 
@@ -107,18 +115,63 @@ export async function saveBox({ data }: { data: Tok & { id?: string; revision?: 
   assertOnline();
   const revision = requireRevision(data.id, data.restore, data.revision);
   const list = data.photos ?? (data.photo ? [data.photo] : undefined);
+  const previous = data.id ? await getPhotos(data.token, data.id) : undefined;
+  const images: Record<string, string> = {};
+  const ordered: string[] = [];
   let photo_paths: string[] | undefined;
   if (list) {
-    photo_paths = [];
-    for (const p of list.slice(0, MAX_PHOTOS)) photo_paths.push(p.startsWith("data:image/") ? await uploadPhoto(data.token, p) : p);
+    for (const p of list.slice(0, MAX_PHOTOS)) {
+      if (p.startsWith("data:image/")) { const key = `local:${crypto.randomUUID()}`; images[key] = await storageImage(p); ordered.push(key); }
+      else { ordered.push(p); if (previous?.images[p]) images[p] = previous.images[p]; }
+    }
+    photo_paths = ordered.filter((p) => !p.startsWith("local:"));
   }
+  const staging = `draft:${crypto.randomUUID()}`;
+  if (Object.keys(images).length) await putPhotos(data.token, { boxId: staging, paths: ordered, images, uploaded: previous?.uploaded ?? {} });
   const saved = await rpc<{ id: string; revision: number }>("k_save_box_checked", {
     _token: data.token,
     _revision: revision,
     _box: { id: data.id ?? null, number: data.number ?? null, restore: !!data.restore, group_id: data.group_id, note: data.note ?? null, decide_by: data.decide_by || null, kid_size: data.kid_size || null, kid_season: data.kid_season || null, location: data.location || null, ...(photo_paths ? { photo_paths } : {}) },
     _items: data.items,
-  });
+  }).catch(async (error: unknown) => { await removePhotos(data.token, staging); throw error; });
+  if (list) {
+    if (Object.keys(images).length) await putPhotos(data.token, { boxId: saved.id, paths: ordered, images, uploaded: previous?.uploaded ?? {} });
+    else await removePhotos(data.token, saved.id);
+  }
+  await removePhotos(data.token, staging);
+  if (automaticPhotos()) void syncBoxPhotos(data.token).catch(() => { /* pending images remain for manual retry */ });
   return saved;
+}
+
+let syncing = false;
+export async function syncBoxPhotos(token: string, progress?: (message: string) => void) {
+  if (syncing) throw new Error("Фото уже отправляются, дождитесь окончания");
+  syncing = true;
+  let sent = 0;
+  try {
+    const batches = await listPhotos(token);
+    for (const batch of batches.filter((b) => !b.boxId.startsWith("draft:"))) {
+      const fresh = await getHousehold({ data: { token } });
+      const box = fresh.boxes.find((b) => b.id === batch.boxId);
+      if (!box) continue;
+      for (const p of batch.paths.filter((p) => p.startsWith("local:"))) {
+        const image = batch.images[p];
+        if (!image || batch.uploaded[p]) continue;
+        progress?.(`Отправляю фото ${++sent}…`);
+        batch.uploaded[p] = await uploadPhoto(token, image, `${fresh.household.id}/${p.slice(6)}.jpg`);
+        await putPhotos(token, batch);
+      }
+      // A concurrently edited local list must not be replaced by this older batch.
+      const current = await getPhotos(token, batch.boxId);
+      if (JSON.stringify(current?.paths) !== JSON.stringify(batch.paths)) continue;
+      await rpc("k_save_box_checked", { _token: token, _revision: requireRevision(box.id, false, box.revision),
+        _box: { ...box, photo_paths: batch.paths.map((p) => batch.uploaded[p] ?? p) },
+        _items: fresh.items.filter((i) => i.box_id === box.id) });
+      const latest = await getPhotos(token, batch.boxId);
+      if (JSON.stringify(latest?.paths) === JSON.stringify(batch.paths)) await removePhotos(token, batch.boxId);
+    }
+    return sent;
+  } finally { syncing = false; }
 }
 
 export async function moveBox({ data }: { data: Tok & { id: string; revision: number | undefined; location: string } }) {

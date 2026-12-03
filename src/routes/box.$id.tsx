@@ -1,5 +1,5 @@
 import { DueBadge, LocationPath } from "@/components/BoxBits";
-import { createFileRoute, useNavigate, useBlocker } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useBlocker } from "@tanstack/react-router";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -174,8 +174,9 @@ function BoxEdit({ d, token, id }: { d: HouseholdData; token: string; id: string
           <Button className="h-12 w-full" disabled={busy} onClick={move}>{busy ? "Сохраняю…" : "Сохранить место"}</Button>
         </DialogContent>
       </Dialog>
-      {shots[0] && <img src={shots[0].startsWith("data:") ? shots[0] : box.photo_urls[box.photo_paths.indexOf(shots[0])]} alt="" className="max-h-72 w-full rounded-2xl object-cover" />}
-      <PhotoStrip value={shots} onChange={setShots} urlOf={(p) => box.photo_urls[box.photo_paths.indexOf(p)]} />
+      {shots[0] && <img src={shots[0].startsWith("data:") ? shots[0] : box.photo_url_by_path?.[shots[0]]} alt="" className="max-h-72 w-full rounded-2xl object-cover" />}
+      <PhotoStrip value={shots} onChange={setShots} urlOf={(p) => box.photo_url_by_path?.[p]} />
+      <Link to="/backup" className="block text-sm text-primary underline">Хранение и отправка фото</Link>
       <section className="space-y-2">
         <h2 className="font-semibold">Что внутри</h2>
         <ItemsEditor items={items} onChange={setItems} />

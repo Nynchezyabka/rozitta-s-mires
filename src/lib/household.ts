@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { getHousehold } from "./store";
 import { clearOfflineHouse, isConnectionError } from "./offline-store";
+import { clearLocalPhotos } from "./local-photos";
 
 const KEY = "korobki-token";
 const listeners = new Set<(t: string | null) => void>();
@@ -30,7 +31,7 @@ export function setToken(t: string | null) {
     if (!list.includes(t)) saveHouses([...list, t]);
   } else {
     const cur = localStorage.getItem(KEY);
-    if (cur) void clearOfflineHouse(cur);
+    if (cur) { void clearOfflineHouse(cur); void clearLocalPhotos(cur); }
     const rest = list.filter((x) => x !== cur);
     saveHouses(rest);
     if (rest[0]) { localStorage.setItem(KEY, rest[0]); t = rest[0]; }
@@ -85,7 +86,9 @@ export async function compressImage(file: File, max = 1400): Promise<string> {
   const c = document.createElement("canvas");
   c.width = Math.round(img.width * scale);
   c.height = Math.round(img.height * scale);
-  c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+  const context = c.getContext("2d");
+  if (!context) { URL.revokeObjectURL(url); throw new Error("Не удалось открыть фото"); }
+  context.drawImage(img, 0, 0, c.width, c.height);
   URL.revokeObjectURL(url);
   return c.toDataURL("image/jpeg", 0.82);
 }

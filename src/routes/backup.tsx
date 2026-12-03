@@ -11,6 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { CHANGELOG } from "@/lib/changelog";
 import { APP_VERSION, checkForUpdates, hardReload, lastBackup, markBackup } from "@/lib/updates";
 import type { HouseholdData } from "@/lib/store";
+import { PhotoSync } from "@/components/PhotoSync";
 
 const T = "Копия и обновления · Топи Розитты";
 const D = "Сохранить и восстановить копию дома, проверить новую версию приложения.";
@@ -52,6 +53,7 @@ function BackupPage({ d, token }: { d: HouseholdData; token: string }) {
   return (
     <div className="space-y-6 pt-2">
       <h1 className="font-display text-xl text-primary">💾 Копия и обновления</h1>
+      <PhotoSync token={token} />
 
       <section className="space-y-3">
         <p className="text-muted-foreground">Все сундуки ({d.boxes.length}), вещи ({d.items.length}), группы и заметки — в файл на этом устройстве. Фото в копию не входят.</p>
