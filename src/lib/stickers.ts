@@ -63,6 +63,68 @@ function fitText(x: CanvasRenderingContext2D, text: string, maxW: number, size: 
   return t;
 }
 
+export type WrappedLine = { text: string; indent: boolean };
+
+/** Wraps bullet items into at most maxLines lines that each fit within maxW. */
+export function wrapStickerItems(items: string[], maxW: number, maxLines: number, measure: (text: string) => number): WrappedLine[] {
+  if (!items.length || maxLines <= 0 || maxW <= 0) return [];
+  const bullet = "• ";
+  const contW = Math.max(maxW - measure(bullet), maxW * 0.6);
+  const trunc = (s: string, limit: number) => {
+    let t = s;
+    while (t.length > 1 && measure(t + "…") > limit) t = t.slice(0, -1);
+    return t + "…";
+  };
+  const lines: WrappedLine[] = [];
+  let shownItems = 0;
+  for (let idx = 0; idx < items.length; idx++) {
+    if (lines.length >= maxLines) break;
+    const raw = (items[idx] ?? "").trim();
+    if (!raw) continue;
+    const itemLines: WrappedLine[] = [];
+    let current = "";
+    let firstLine = true;
+    for (const word of raw.split(/\s+/)) {
+      const limit = firstLine ? maxW : contW;
+      const candidate = current ? `${current} ${word}` : `${firstLine ? bullet : ""}${word}`;
+      if (measure(candidate) <= limit) {
+        current = candidate;
+      } else if (!current) {
+        itemLines.push({ text: trunc(candidate, limit), indent: !firstLine });
+        firstLine = false;
+      } else {
+        itemLines.push({ text: current, indent: !firstLine });
+        firstLine = false;
+        current = measure(word) <= contW ? word : trunc(word, contW);
+      }
+    }
+    if (current) itemLines.push({ text: current, indent: !firstLine });
+    const remaining = maxLines - lines.length;
+    if (itemLines.length <= remaining) {
+      lines.push(...itemLines);
+      shownItems = idx + 1;
+    } else {
+      const clipped = itemLines.slice(0, remaining);
+      const last = clipped[clipped.length - 1]!;
+      const limit = last.indent ? contW : maxW;
+      last.text = last.text.endsWith("…") ? last.text : trunc(last.text.replace(/[.,;:\s]+$/, ""), limit);
+      lines.push(...clipped);
+      shownItems = idx + 1;
+      break;
+    }
+  }
+  const hidden = items.length - shownItems;
+  if (hidden > 0 && lines.length > 0) {
+    const suffix = ` +${hidden}`;
+    const last = lines[lines.length - 1]!;
+    const limit = last.indent ? contW : maxW;
+    let base = last.text;
+    while (base.length > 2 && measure(base + suffix) > limit) base = base.slice(0, -1).replace(/[….,;:\s]+$/, "");
+    last.text = `${base}${suffix}`;
+  }
+  return lines;
+}
+
 /** Draws one sticker on a canvas (handles Cyrillic, which jsPDF's built-in fonts lack). Sizes scale with the label. */
 export async function drawSticker(s: Sticker, wMm: number, hMm: number, style: StickerStyle = "brand", content: StickerContent = "number") {
   await fontsReady();
@@ -96,7 +158,23 @@ export async function drawSticker(s: Sticker, wMm: number, hMm: number, style: S
     x.fillRect(pad, band - 3, leftW - pad * 2, 3);
   }
   if (style === "simple") x.fillStyle = "#000000";
-  const title = fitText(x, `${s.icon} ${s.groupName}`, leftW - pad * 2, band * 0.55, band * 0.32);
+  const label = `№${s.number}`;
+  const extra = content === "list" ? (s.items ?? []).filter(Boolean) : [];
+  const photo = content === "photo" && s.photo ? await loadImg(s.photo).catch(() => null) : null;
+  const numberInBand = extra.length > 0 || !!photo;
+  const bandInnerW = leftW - pad * 2;
+  let titleMaxW = bandInnerW;
+  if (numberInBand) {
+    let ns = band * (qrFull ? 0.42 : 0.56);
+    x.font = `800 ${ns}px ${FONT}, sans-serif`;
+    while (ns > band * 0.26 && x.measureText(label).width > bandInnerW * 0.35) { ns *= 0.92; x.font = `800 ${ns}px ${FONT}, sans-serif`; }
+    const nw = x.measureText(label).width;
+    x.textAlign = "right";
+    x.fillText(label, leftW - pad, band / 2);
+    x.textAlign = "left";
+    titleMaxW = Math.max(bandInnerW * 0.4, bandInnerW - nw - pad * 0.4);
+  }
+  const title = fitText(x, `${s.icon} ${s.groupName}`, titleMaxW, band * (qrFull ? 0.42 : 0.55), band * (qrFull ? 0.22 : 0.32));
   x.fillText(title, pad, band / 2);
   const footer = style === "brand" && !small ? Math.round(h * 0.1) : 0;
   const top = band + pad / 2, bottom = h - footer - pad / 2;
@@ -123,29 +201,28 @@ export async function drawSticker(s: Sticker, wMm: number, hMm: number, style: S
     }
   }
   const numW = (qrFull ? leftW : w - qrSize) - pad * 2;
-  const label = `№${s.number}`;
-  const extra = content === "list" ? (s.items ?? []).filter(Boolean) : [];
-  const photo = content === "photo" && s.photo ? await loadImg(s.photo).catch(() => null) : null;
-  const numH = extra.length || photo ? body * 0.32 : body;
-  let size = numH * 0.85;
-  x.font = `800 ${size}px ${FONT}, sans-serif`;
-  while (size > 10 && x.measureText(label).width > numW) { size *= 0.92; x.font = `800 ${size}px ${FONT}, sans-serif`; }
   x.fillStyle = tone ? tone.ink : style === "brand" ? "#1f1a16" : "#000000";
-  x.fillText(label, pad, top + numH / 2);
-  const restTop = top + numH, restH = body - numH;
   if (extra.length) {
-    const lineH = Math.max(restH / Math.min(extra.length, 6), restH / 6);
-    const n = Math.min(extra.length, Math.floor(restH / lineH));
-    for (let i = 0; i < n; i++) {
-      const more = i === n - 1 && extra.length > n ? ` +${extra.length - n}` : "";
-      const t = fitText(x, `• ${extra[i]}${more}`, numW, lineH * 0.78, lineH * 0.6, 500);
-      x.fillText(t, pad, restTop + lineH * (i + 0.5));
+    const fontSize = Math.max(12, Math.min(body * 0.135, numW * 0.115));
+    x.font = `500 ${fontSize}px ${FONT}, sans-serif`;
+    const lineH = fontSize * 1.28;
+    const maxLines = Math.max(1, Math.floor(body / lineH));
+    const lines = wrapStickerItems(extra, numW, maxLines, (t) => x.measureText(t).width);
+    const indentX = x.measureText("• ").width;
+    for (let i = 0; i < lines.length; i++) {
+      const ln = lines[i]!;
+      x.fillText(ln.text, pad + (ln.indent ? indentX : 0), top + lineH * (i + 0.5));
     }
   } else if (photo) {
-    const bw = numW, bh = restH - pad / 4;
+    const bw = numW, bh = body - pad / 4;
     const r = Math.max(bw / photo.width, bh / photo.height);
     const sw = bw / r, sh = bh / r;
-    x.drawImage(photo, (photo.width - sw) / 2, (photo.height - sh) / 2, sw, sh, pad, restTop, bw, bh);
+    x.drawImage(photo, (photo.width - sw) / 2, (photo.height - sh) / 2, sw, sh, pad, top, bw, bh);
+  } else {
+    let size = body * 0.85;
+    x.font = `800 ${size}px ${FONT}, sans-serif`;
+    while (size > 10 && x.measureText(label).width > numW) { size *= 0.92; x.font = `800 ${size}px ${FONT}, sans-serif`; }
+    x.fillText(label, pad, top + body / 2);
   }
   if (footer) {
     x.fillStyle = "#6b2fa0";

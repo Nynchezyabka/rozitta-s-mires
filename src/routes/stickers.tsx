@@ -79,81 +79,84 @@ function Stickers({ d }: { d: HouseholdData }) {
   };
 
   return (
-    <div className="space-y-4 pt-2">
-      <h1 className="font-display text-2xl font-bold">Наклейки</h1>
+    <div className="space-y-3 pt-1">
+      <div className="flex items-baseline justify-between gap-2">
+        <h1 className="font-display text-2xl font-bold">Наклейки</h1>
+        {d.boxes.length > 0 && <span className="text-xs text-muted-foreground">{fmt.w}×{fmt.h} мм · выбрано {sel.size}</span>}
+      </div>
       {d.boxes.length === 0 ? (
         <p className="text-muted-foreground">Сначала соберите сундуки.</p>
       ) : (
         <>
+          <div className="sticky top-14 z-10 -mx-1 rounded-2xl border border-border/60 bg-card/95 p-2.5 shadow-md backdrop-blur">
+            {preview ? (
+              <img src={preview} alt="Предпросмотр наклейки" className="mx-auto max-h-40 rounded-md sm:max-h-48" style={{ aspectRatio: `${fmt.w} / ${fmt.h}` }} />
+            ) : (
+              <p className="py-6 text-center text-sm text-muted-foreground">Выберите сундук ниже, чтобы увидеть наклейку</p>
+            )}
+          </div>
           {qr && host && isPreviewHost(host) && (
             <p className="rounded-2xl border-2 border-warning bg-warning/20 p-3 text-sm">⚠️ Печатайте с боевого адреса сайта — иначе QR будет вести на временный адрес.</p>
           )}
-          <div className="space-y-2 rounded-2xl bg-card p-3">
-            <p className="text-sm font-medium">Формат</p>
-            <div className="grid grid-cols-2 gap-2">
-              {FORMATS.map((f) => (
-                <button key={f.id} onClick={() => setFid(f.id)} className={`rounded-xl px-2 py-2 text-left text-sm ${fid === f.id ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>{f.label}</button>
-              ))}
-            </div>
-            {fid === "custom" && (
-              <div className="flex items-center gap-2">
-                <Input inputMode="numeric" value={cw} onChange={(e) => setCw(e.target.value)} className="h-11" aria-label="Ширина, мм" />
-                <span>×</span>
-                <Input inputMode="numeric" value={ch} onChange={(e) => setCh(e.target.value)} className="h-11" aria-label="Высота, мм" />
-                <span className="text-sm text-muted-foreground">мм</span>
-              </div>
-            )}
-            {tooBig && <p className="text-sm text-destructive">Максимум {MAX_CUSTOM_MM}×{MAX_CUSTOM_MM} мм — больше принтеры наклеек не печатают.</p>}
-          </div>
-          <div className="space-y-2 rounded-2xl bg-card p-3">
-            <p className="text-sm font-medium">Стиль</p>
-            <div className="grid grid-cols-2 gap-2">
-              {([["brand", "🐸 Фирменный", "цветная плашка и печать Розитты"], ["simple", "⬜ Простой", "чёрно-белый, для термопринтера"], ["emerald", "🌿 Изумрудный крафт", "для интерьера, жабка в QR"], ["cocoa", "🍫 Тёплый шоколад", "для дерева и крафта, жабка в QR"]] as const).map(([id, l, hint]) => (
-                <button key={id} onClick={() => setStyle(id)} className={`rounded-xl px-2 py-2 text-left text-sm ${style === id ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>
-                  <span className="block font-medium">{l}</span><span className="block text-xs opacity-80">{hint}</span>
-                </button>
-              ))}
-            </div>
-            <p className="text-sm text-muted-foreground">Для маленьких термоэтикеток (40×30, 50×30) лучше «Простой» или «Фирменный». Изумрудный и шоколадный — для цветного принтера и наклеек покрупнее; сначала напечатайте одну пробную.</p>
-          </div>
-          <div className="space-y-2 rounded-2xl bg-card p-3">
-            <p className="text-sm font-medium">Что на наклейке</p>
-            <div className="grid grid-cols-3 gap-2">
+          <div className="space-y-2.5 rounded-2xl bg-card p-3">
+            <p className="text-xs font-medium text-muted-foreground">1. Содержимое</p>
+            <div className="grid grid-cols-3 gap-1.5">
               {([["number", "№ Номер"], ["list", "📝 Список"], ["photo", "📷 Фото"]] as const).map(([id, l]) => (
                 <button key={id} onClick={() => setContent(id)} className={`rounded-xl px-2 py-2 text-sm ${content === id ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>{l}</button>
               ))}
             </div>
-            {content !== "number" && <p className="text-xs text-muted-foreground">{content === "list" ? "Первые вещи сундука под номером — удобно для обуви и сезонной одежды." : "Обложка сундука под номером. Нет фото — будет только номер."}</p>}
+            <label className="flex items-center justify-between pt-0.5 text-sm">
+              <span>QR-код на наклейке</span>
+              <Switch checked={qr} onCheckedChange={setQr} />
+            </label>
           </div>
-          <label className="flex items-center justify-between rounded-2xl bg-card p-3">
-            <span>QR-код на наклейке</span>
-            <Switch checked={qr} onCheckedChange={setQr} />
-          </label>
-          {preview && (
-            <div className="rounded-2xl bg-card p-3">
-              <p className="mb-2 text-sm text-muted-foreground">Так будет выглядеть наклейка ({fmt.w}×{fmt.h} мм)</p>
-              <img src={preview} alt="Предпросмотр наклейки" className="mx-auto max-h-56 rounded-md" style={{ aspectRatio: `${fmt.w} / ${fmt.h}` }} />
+          <div className="space-y-2.5 rounded-2xl bg-card p-3">
+            <p className="text-xs font-medium text-muted-foreground">2. Размер</p>
+            <div className="grid grid-cols-2 gap-1.5">
+              {FORMATS.map((f) => (
+                <button key={f.id} onClick={() => setFid(f.id)} className={`rounded-xl px-2.5 py-2 text-left text-xs font-medium ${fid === f.id ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>{f.label}</button>
+              ))}
             </div>
-          )}
-          <div className="flex flex-wrap gap-2">
-            <button onClick={() => setSel(new Set(freshIds))} className="min-h-11 rounded-full bg-secondary px-4 text-sm text-secondary-foreground">🆕 Ещё не напечатаны · {freshIds.length}</button>
-            <button onClick={() => setSel(new Set(d.boxes.map((b) => b.id)))} className="min-h-11 rounded-full bg-secondary px-4 text-sm text-secondary-foreground">Все · {d.boxes.length}</button>
-            <button onClick={() => setSel(new Set())} className="min-h-11 rounded-full bg-secondary px-4 text-sm text-secondary-foreground">Снять все</button>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            {content === "list" && wardrobe.isPending && <p className="col-span-2 text-sm text-muted-foreground">Добавляю одежду в опись…</p>}
-            {content === "list" && wardrobe.isError && <div className="col-span-2"><p className="text-sm text-destructive">Не удалось проверить гардероб. Опись пока недоступна.</p><Button variant="outline" onClick={() => wardrobe.refetch()}>Повторить</Button></div>}
-            {d.boxes.map((b) => {
-              const g = gmap[b.group_id ?? ""];
-              return (
-                <button key={b.id} onClick={() => toggle(b.id)} className={`overflow-hidden rounded-xl border-2 bg-card text-left ${sel.has(b.id) ? "border-primary" : "border-transparent opacity-50"}`}>
-                  <div className="truncate px-2 py-1 text-xs font-semibold" style={{ backgroundColor: g?.color ?? "transparent" }}>
-                    {g ? `${g.icon} ${g.name}` : "Без группы"}
-                  </div>
-                  <div className="px-2 py-2 font-display text-3xl font-bold">{b.number}</div>
+            {fid === "custom" && (
+              <div className="flex items-center gap-2">
+                <Input inputMode="numeric" value={cw} onChange={(e) => setCw(e.target.value)} className="h-10" aria-label="Ширина, мм" />
+                <span>×</span>
+                <Input inputMode="numeric" value={ch} onChange={(e) => setCh(e.target.value)} className="h-10" aria-label="Высота, мм" />
+                <span className="text-sm text-muted-foreground">мм</span>
+              </div>
+            )}
+            {tooBig && <p className="text-sm text-destructive">Максимум {MAX_CUSTOM_MM}×{MAX_CUSTOM_MM} мм — больше принтеры наклеек не печатают.</p>}
+            <p className="pt-1 text-xs font-medium text-muted-foreground">3. Стиль</p>
+            <div className="grid grid-cols-2 gap-1.5">
+              {([["brand", "🐸 Фирменный", "цветная плашка"], ["simple", "⬜ Простой", "ч/б термопринтер"], ["emerald", "🌿 Изумрудный", "крафт + жабка"], ["cocoa", "🍫 Шоколад", "тёплый + жабка"]] as const).map(([id, l, hint]) => (
+                <button key={id} onClick={() => setStyle(id)} className={`rounded-xl px-2.5 py-1.5 text-left text-xs ${style === id ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>
+                  <span className="block font-medium">{l}</span><span className="block text-[11px] opacity-80">{hint}</span>
                 </button>
-              );
-            })}
+              ))}
+            </div>
+          </div>
+          <div className="space-y-2 rounded-2xl bg-card p-3">
+            <p className="text-xs font-medium text-muted-foreground">4. Какие сундуки</p>
+            <div className="flex flex-wrap gap-1.5">
+              <button onClick={() => setSel(new Set(freshIds))} className="min-h-9 rounded-full bg-secondary px-3 text-xs text-secondary-foreground">🆕 Новые · {freshIds.length}</button>
+              <button onClick={() => setSel(new Set(d.boxes.map((b) => b.id)))} className="min-h-9 rounded-full bg-secondary px-3 text-xs text-secondary-foreground">Все · {d.boxes.length}</button>
+              <button onClick={() => setSel(new Set())} className="min-h-9 rounded-full bg-secondary px-3 text-xs text-secondary-foreground">Снять</button>
+            </div>
+            {content === "list" && wardrobe.isPending && <p className="text-xs text-muted-foreground">Добавляю одежду в опись…</p>}
+            {content === "list" && wardrobe.isError && <div className="flex items-center justify-between gap-2"><p className="text-xs text-destructive">Не удалось проверить гардероб.</p><Button size="sm" variant="outline" onClick={() => wardrobe.refetch()}>Повторить</Button></div>}
+            <div className="grid grid-cols-2 gap-1.5">
+              {d.boxes.map((b) => {
+                const g = gmap[b.group_id ?? ""];
+                return (
+                  <button key={b.id} onClick={() => toggle(b.id)} className={`overflow-hidden rounded-xl border-2 bg-background text-left ${sel.has(b.id) ? "border-primary" : "border-transparent opacity-50"}`}>
+                    <div className="truncate px-2 py-1 text-xs font-semibold" style={{ backgroundColor: g?.color ?? "transparent" }}>
+                      {g ? `${g.icon} ${g.name}` : "Без группы"}
+                    </div>
+                    <div className="px-2 py-1.5 font-display text-2xl font-bold">№{b.number}</div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <Button className="h-14 rounded-2xl text-base" disabled={busy || sel.size === 0} onClick={() => run(stickersPdf)}>
