@@ -115,7 +115,7 @@ export const ROOM_PLANTS: Record<Room, GardenPlant[]> = {
   potager: POTAGER_PLANTS,
   // Bottom-anchored on the workbench, shelves and the hanging basket of the dusk glasshouse.
   glasshouse: [
-    p("gl-lemon", "Лимонное деревце", "Citrus × limon", "glasshouse", "structure", 46, 74, 22),
+    p("gl-lemon", "Лимонное деревце", "Citrus × limon", "glasshouse", "structure", 31, 68, 17),
     p("gl-asparagus", "Аспарагус перистый", "Asparagus densiflorus", "glasshouse", "hanging", 30, 40, 13),
     p("gl-succulents", "Суккуленты: эхеверии, толстянка, очиток", "Echeveria · Crassula · Sedum", "glasshouse", "perennial", 62, 66, 9),
     p("gl-gull", "Чайка в гнезде — высиживает звёздное яйцо", "Larus fabulosus · сказочная птица", "glasshouse", "wonder", 13, 22, 11),

@@ -11,7 +11,9 @@ import { MissingBox } from "@/components/MissingBox";
 import { PhotoStrip } from "@/components/PhotoStrip";
 import { CreateGroup } from "@/components/CreateGroup";
 import { AppShell } from "@/components/AppShell";
-import { ItemsEditor, GroupPicker, isLater, isKids, KidsPicker, LocationInput, type EditItem } from "@/components/BoxParts";
+import { ItemsEditor, GroupPicker, isLater, KidsPicker, LocationInput, type EditItem } from "@/components/BoxParts";
+import { isClothingGroup } from "@/lib/clothing-group";
+import { roomForLocation } from "@/lib/rooms";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -85,11 +87,12 @@ function BoxEdit({ d, token, id }: { d: HouseholdData; token: string; id: string
 
   if (!box) return <MissingBox id={id} token={token} />;
   const group = d.groups.find((g) => g.id === groupId);
+  const room = roomForLocation(box.location);
 
   const save = async () => {
     setBusy(true);
     try {
-      const saved = await saveBox({ data: { token, id, revision, group_id: groupId, note, decide_by: decideBy || null, kid_size: isKids(group) ? kidSize : null, kid_season: isKids(group) ? kidSeason : null, location: place, photos: shots, items } });
+      const saved = await saveBox({ data: { token, id, revision, group_id: groupId, note, decide_by: decideBy || null, kid_size: kidSize || null, kid_season: kidSeason || null, location: place, photos: shots, items } });
       setRevision(saved.revision);
       setConflict(false);
       await qc.invalidateQueries({ queryKey: ["household", token] });
@@ -128,6 +131,11 @@ function BoxEdit({ d, token, id }: { d: HouseholdData; token: string; id: string
 
   return (
     <div className="space-y-5 pt-2" data-unsaved={dirty ? "true" : undefined}>
+      <nav aria-label="Путь к сундуку" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+        <Link to="/house" className="text-primary hover:underline">Дом</Link>
+        {room && <><span aria-hidden className="text-muted-foreground">›</span><Link to="/house/$space" params={{ space: room.key }} className="text-primary hover:underline">{room.title}</Link></>}
+        <span aria-hidden className="text-muted-foreground">›</span><span aria-current="page">Сундук №{box.number}</span>
+      </nav>
       {conflict && <section role="alert" className="space-y-3 border-l-4 border-warning bg-card p-3">
         <p className="font-semibold">Этот сундук уже изменили</p>
         <p className="text-sm">Ваши правки остались здесь. Скопируйте их перед загрузкой свежей записи.</p>
@@ -186,7 +194,7 @@ function BoxEdit({ d, token, id }: { d: HouseholdData; token: string; id: string
         <h2 className="font-semibold">Группа</h2>
         <GroupPicker groups={d.groups} value={groupId} onChange={setGroupId} />
         <CreateGroup groups={d.groups} token={token} onCreated={setGroupId} />
-          {isKids(group) && <KidsPicker size={kidSize} season={kidSeason} onSize={setKidSize} onSeason={setKidSeason} />}
+          {isClothingGroup(group) && <KidsPicker size={kidSize} season={kidSeason} onSize={setKidSize} onSeason={setKidSeason} />}
         <h2 className="pt-2 font-semibold">Где стоит</h2>
         <LocationInput value={place} onChange={setPlace} known={d.boxes.map((b) => b.location)} />
         <label className="block space-y-1">

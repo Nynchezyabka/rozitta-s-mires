@@ -44,9 +44,9 @@ export function SecretGarden() {
   const nextOpen = nextRoom ? isRoomOpen(nextRoom, steps) : false;
   const go = (r: Room) => { setRoom(r); setFresh(null); setEarned(""); sfx.key(); };
   const pass = () => {
-    if (room === "potager") { go("pond"); return; }
-    if (!nextOpen) { toast(`Тропинка за аркой заросла плющом. Ещё ${ROOM_UNLOCK - pond} шагов к порядку — и путь расчистится.`); return; }
-    go("potager");
+    if (!nextRoom) return;
+    if (!nextOpen) { toast(`Тропинка заросла плющом. Ещё ${ROOM_UNLOCK - (steps[room] ?? 0)} шагов к порядку — и путь расчистится.`); return; }
+    go(nextRoom);
   };
   const done = (what: string) => {
     const count = addBloom();
@@ -89,7 +89,7 @@ export function SecretGarden() {
         <Button variant="ghost" size="icon" aria-label="Закрыть дверь сада" title="Закрыть дверь сада" onClick={() => setOpen(false)}><DoorClosed /></Button>
         </div>
       </header>
-      <div className="-mx-4"><GardenScene room={room} count={steps[room] ?? 0} fresh={fresh} night={night} hop={hop} unlocked={room === "pond" ? nextOpen : true} onPass={pass} /></div>
+      <div className="-mx-4"><GardenScene room={room} count={steps[room] ?? 0} fresh={fresh} night={night} hop={hop} unlocked={nextOpen} onPass={pass} onBack={prevRoom ? () => go(prevRoom) : undefined} /></div>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
         {prevRoom ? <Button variant="outline" size="sm" onClick={() => go(prevRoom)}>← {ROOM_NAMES[prevRoom]}</Button> : <span />}
         <span className="text-muted-foreground">{ROOM_NAMES[room]}</span>

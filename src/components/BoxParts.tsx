@@ -108,7 +108,6 @@ export function GroupPicker({ groups, value, onChange }: { groups: HouseholdData
 
 export const isLater = (g?: { name: string } | null) => !!g && g.name.toLowerCase().includes("позже");
 
-export const isKids = (g?: { name: string } | null) => !!g && g.name.toLowerCase().includes("детск");
 export const KID_SIZES = ["0–1 год", "1–2 года", "2–4 года", "4–6 лет", "6–8 лет", "8–10 лет", "10+ лет"];
 export const KID_SEASONS = ["Лето", "Демисезон", "Зима", "Всесезон"];
 
@@ -125,6 +124,7 @@ export function KidsPicker({ size, season, onSize, onSeason }: { size: string; s
   return (
     <div className="space-y-3 rounded-2xl bg-card p-4">
       <p className="text-sm font-medium">Размер / возраст</p>
+      <Input value={size} onChange={(e) => onSize(e.target.value)} placeholder="Например: 104, 38 или M" aria-label="Размер одежды" />
       {row(KID_SIZES, size, onSize)}
       <p className="text-sm font-medium">Сезон</p>
       {row(KID_SEASONS, season, onSeason)}

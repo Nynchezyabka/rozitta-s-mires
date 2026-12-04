@@ -98,6 +98,8 @@
   --garden-gold: oklch(0.84 0.13 85);
   --garden-surface: oklch(0.2 0.035 165);
   --garden-glow: 0 0 18px color-mix(in oklab, var(--garden-gold) 24%, transparent);
+  --garden-contact-shadow: oklch(0.12 0.03 80 / .65);
+  --garden-bulb: oklch(0.91 0.08 80);
   --border: oklch(0.38 0.1 300);
   --input: oklch(0.38 0.1 300);
   --ring: oklch(0.86 0.24 135);
@@ -204,15 +206,24 @@ h1 { animation: shimmer 6s ease-in-out infinite; }
 .garden-light { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; z-index: 96; mix-blend-mode: screen; background: radial-gradient(circle, var(--garden-gold) 0 8%, color-mix(in oklab, var(--garden-gold) 45%, transparent) 22%, transparent 68%); animation: garden-lamp 3.2s ease-in-out infinite alternate; }
 @keyframes garden-lamp { from { opacity: .7; } to { opacity: 1; } }
 /* Warm flickering glow over the glasshouse string lights. */
-.garden-garland { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; z-index: 96; mix-blend-mode: screen; background: radial-gradient(circle, #ffd9a0 0 10%, color-mix(in oklab, #ffb35c 55%, transparent) 30%, transparent 70%); animation: garden-bulb 2.8s ease-in-out infinite; }
+.garden-garland { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; z-index: 96; mix-blend-mode: screen; background: radial-gradient(circle, var(--garden-bulb) 0 10%, color-mix(in oklab, var(--garden-gold) 55%, transparent) 30%, transparent 70%); animation: garden-bulb 2.8s ease-in-out infinite; }
 @keyframes garden-bulb { 0%, 100% { opacity: .55; } 45% { opacity: 1; } 55% { opacity: .75; } 70% { opacity: .95; } }
 .garden-night .garden-mushroom { filter: brightness(.8) drop-shadow(0 0 6px var(--chart-3)); }
 .garden-night .garden-spark { width: 5px; height: 5px; border-radius: 50%; opacity: 1; background: var(--garden-gold); box-shadow: 0 0 8px 2px var(--garden-gold); animation-duration: 2.6s; }
 .garden-night .garden-fog { background: radial-gradient(ellipse at center, color-mix(in oklab, var(--primary) 28%, transparent), transparent 68%); }
 @media (prefers-reduced-motion: reduce) { .garden-fog, .garden-spark, .garden-light, .garden-garland, .garden-frog-jump { animation: none; } }
 
-.garden-passage { position: absolute; z-index: 90; border: 0; background: transparent; cursor: pointer; border-radius: 40% 40% 4px 4px; }
+.garden-passage, .garden-passage:hover { position: absolute; z-index: 90; padding: 0; min-height: 0; border: 1px solid color-mix(in oklab, var(--garden-gold) 25%, transparent); background: transparent; cursor: pointer; border-radius: 40% 40% 4px 4px; }
+.garden-passage-pond { left: 13%; top: 12%; width: 14%; height: 24%; }
+.garden-passage-potager { left: 72%; top: 7%; width: 12%; height: 24%; }
+.garden-passage-glasshouse { left: 66%; top: 21%; width: 15%; height: 63%; border-radius: 2px; }
+.garden-back { position: absolute; left: 3%; bottom: 4%; z-index: 97; color: var(--garden-gold); background: color-mix(in oklab, var(--garden-surface) 85%, transparent); border: 1px solid var(--garden-gold); box-shadow: var(--garden-glow); }
+.garden-back-gate { left: 10%; bottom: 15%; }
+.garden-room-glasshouse.garden-night > img:first-child { filter: brightness(.9) saturate(.95); }
+.garden-room-glasshouse .garden-lemon { transform: translate(-50%, -100%); filter: brightness(.76) saturate(.8) sepia(.22) drop-shadow(0 2px 2px var(--garden-contact-shadow)); }
+.garden-lemon::before { content: ""; position: absolute; width: 45%; height: 6%; bottom: -2%; left: 28%; background: var(--garden-contact-shadow); border-radius: 50%; filter: blur(2px); }
+.garden-room-glasshouse .garden-fog { opacity: .12; }
 .garden-passage:focus-visible { outline: 2px solid var(--garden-gold); }
 .garden-passage-open { animation: garden-passage-glow 2.6s ease-in-out infinite alternate; }
 @keyframes garden-passage-glow { from { box-shadow: 0 0 0 0 transparent; } to { box-shadow: 0 0 18px 2px color-mix(in oklab, var(--garden-gold) 55%, transparent); } }
-@media (prefers-reduced-motion: reduce) { .garden-passage-open { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .garden-passage-open { animation: none; box-shadow: var(--garden-glow); } }

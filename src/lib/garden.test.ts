@@ -61,6 +61,10 @@ describe("новые комнаты сада", () => {
   it("комнату нельзя перескочить", () => {
     expect(isRoomOpen("grotto", { ...zero, pond: 16, potager: 0, glasshouse: 20 })).toBe(false);
   });
+  it("путь из оранжереи в грот открывается после 16 её шагов", () => {
+    expect(isRoomOpen("grotto", { ...zero, pond: 16, potager: 16, glasshouse: 15 })).toBe(false);
+    expect(isRoomOpen("grotto", { ...zero, pond: 16, potager: 16, glasshouse: 16 })).toBe(true);
+  });
   it("у каждой комнаты свои растения, первый шаг сажает первое", () => {
     expect(roomPlantings("grotto", 1).map((p) => p.id)).toEqual(["gr-viburnum"]);
     expect(ROOM_PLANTS.moor.every((p) => p.habitat === "moor")).toBe(true);

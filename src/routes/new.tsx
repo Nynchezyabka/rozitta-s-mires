@@ -8,7 +8,8 @@ import { PhotoStrip } from "@/components/PhotoStrip";
 import { CreateGroup } from "@/components/CreateGroup";
 import { MAX_PHOTOS } from "@/lib/store";
 import { AppShell } from "@/components/AppShell";
-import { ItemsEditor, GroupPicker, isLater, isKids, KidsPicker, LocationInput, type EditItem } from "@/components/BoxParts";
+import { ItemsEditor, GroupPicker, isLater, KidsPicker, LocationInput, type EditItem } from "@/components/BoxParts";
+import { isClothingGroup } from "@/lib/clothing-group";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { compressImage, type HouseholdData } from "@/lib/household";
@@ -162,7 +163,7 @@ function Wizard({ d, token }: { d: HouseholdData; token: string }) {
   const save = async () => {
     setBusy(true);
     try {
-      const r = await saveBox({ data: { token, group_id: groupId, photos, items, decide_by: decideBy || null, kid_size: isKids(group) ? kidSize : null, kid_season: isKids(group) ? kidSeason : null, location: place } });
+      const r = await saveBox({ data: { token, group_id: groupId, photos, items, decide_by: decideBy || null, kid_size: isClothingGroup(group) ? kidSize : null, kid_season: isClothingGroup(group) ? kidSeason : null, location: place } });
       await qc.invalidateQueries({ queryKey: ["household", token] });
       sfx.key();
       toast.success("Сундучок заперт на волшебный ключ");
@@ -266,7 +267,7 @@ function Wizard({ d, token }: { d: HouseholdData; token: string }) {
           <GroupPicker groups={d.groups} value={groupId} onChange={setGroupId} />
           <CreateGroup groups={d.groups} token={token} onCreated={setGroupId} />
           <Button variant={groupId === null ? "secondary" : "ghost"} onClick={() => setGroupId(null)}>Без группы</Button>
-          {isKids(group) && <KidsPicker size={kidSize} season={kidSeason} onSize={setKidSize} onSeason={setKidSeason} />}
+          {isClothingGroup(group) && <KidsPicker size={kidSize} season={kidSeason} onSize={setKidSize} onSeason={setKidSeason} />}
           <h2 className="font-semibold">Где стоит</h2>
           <LocationInput value={place} onChange={setPlace} known={d.boxes.map((b) => b.location)} />
           <details className="rounded-2xl bg-card p-3" open={isLater(group) || !!decideBy}>

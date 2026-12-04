@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
-import { roomPlantings, HABITATS, LAYERS, ROOM_EMPTY, ROOM_NAMES, type GardenPlant, type Room } from "@/lib/garden";
+import { DoorOpen } from "lucide-react";
+import { roomPlantings, HABITATS, LAYERS, ROOM_EMPTY, ROOM_NAMES, ROOM_ORDER, type GardenPlant, type Room } from "@/lib/garden";
 import potagerBg from "@/assets/potager.webp";
 import chard from "@/assets/potager-chard.webp";
 import artichoke from "@/assets/potager-artichoke.webp";
@@ -83,8 +84,8 @@ const NEW_ROOMS: Partial<Record<Room, { bg: string; alt: string }>> = {
   moor: { bg: moorBg, alt: "Сумеречная пустошь: деревянные мостки, вереск, туман над холмами, стоячие камни и первая звезда" },
 };
 
-export function GardenScene({ room, count, fresh, night, hop, unlocked, onPass }: {
-  room: Room; count: number; fresh: string | null; night: boolean; hop: number; unlocked: boolean; onPass: () => void;
+export function GardenScene({ room, count, fresh, night, hop, unlocked, onPass, onBack }: {
+  room: Room; count: number; fresh: string | null; night: boolean; hop: number; unlocked: boolean; onPass: () => void; onBack?: (() => void) | undefined;
 }) {
   const total = count;
   const pond = room === "pond";
@@ -93,20 +94,22 @@ export function GardenScene({ room, count, fresh, night, hop, unlocked, onPass }
   const jump = (i: number) => { setJumping(null); requestAnimationFrame(() => setJumping(i)); sfx.quack(); };
   const plantings = roomPlantings(room, total);
   const extra = NEW_ROOMS[room];
+  const next = ROOM_ORDER[ROOM_ORDER.indexOf(room) + 1];
+  const prev = ROOM_ORDER[ROOM_ORDER.indexOf(room) - 1];
   return (
     <>
-      <div className={`garden-scene ${night ? "garden-night" : ""}`} role="group" aria-label={ROOM_NAMES[room]}>
+      <div className={`garden-scene garden-room-${room} ${night ? "garden-night" : ""}`} role="group" aria-label={ROOM_NAMES[room]}>
         {extra ? <img src={extra.bg} alt={extra.alt} width={1536} height={1024} className="pixel h-full w-full object-cover" /> : pond
           ? <img src={landscape} alt="Лесной теневой сад: ива на берегу склоняется над прудом с кувшинками, арка с огоньками, скамья и тропинка" width={1536} height={1024} className="pixel h-full w-full object-cover" />
           : <img src={potagerBg} alt="Огород потаже: приподнятые грядки с плетёными бортиками, ивовые обелиски, терракотовые горшки и калитка в лес" width={1536} height={1024} className="pixel h-full w-full object-cover" />}
-        {(pond || room === "potager") && <button type="button" onClick={onPass} className={`garden-passage ${unlocked ? "garden-passage-open" : ""}`}
-          style={(pond ? { left: "13%", top: "12%", width: "14%", height: "24%" } : { left: "3%", top: "52%", width: "25%", height: "40%" }) as CSSProperties}
-          aria-label={pond ? (unlocked ? "Пройти через арку в огород потаже" : "Арка — тропинка пока заросла") : "Калитка — вернуться к лесному пруду"}
-          title={pond ? (unlocked ? "В огород потаже" : "Тропинка пока заросла") : "К лесному пруду"} />}
+        {next && (pond || room === "potager" || room === "glasshouse") && <Button variant="ghost" onClick={onPass} className={`garden-passage garden-passage-${room} ${unlocked ? "garden-passage-open" : ""}`}
+          aria-label={`Пройти: ${ROOM_NAMES[next]}${unlocked ? "" : " — тропинка пока заросла"}`}
+          title={unlocked ? ROOM_NAMES[next] : "Тропинка пока заросла"} />}
+        {prev && onBack && <Button variant="ghost" size="icon" onClick={onBack} className={`garden-back ${room === "potager" ? "garden-back-gate" : ""}`} aria-label={`Вернуться: ${ROOM_NAMES[prev]}`} title={`Вернуться: ${ROOM_NAMES[prev]}`}><DoorOpen /></Button>}
         {plantings.map((plant) => (
           <Button key={plant.id} variant="ghost" aria-label={plant.name} title={plant.name}
             onClick={() => setSelected(plant)}
-            className={`garden-plant ${fresh === plant.id ? "garden-plant-fresh" : ""} ${plant.id === "mushroom" ? "garden-mushroom" : ""}`}
+            className={`garden-plant ${fresh === plant.id ? "garden-plant-fresh" : ""} ${plant.id === "mushroom" ? "garden-mushroom" : ""} ${plant.id === "gl-lemon" ? "garden-lemon" : ""}`}
             style={{ "--plant-x": `${plant.x}%`, "--plant-y": `${plant.y}%`, "--plant-width": `${plant.size}%`, "--plant-depth": Math.round(plant.y) } as CSSProperties}>
             {Array.from({ length: room === "glasshouse" ? 1 : plant.copies }, (_, i) => (
               <img key={i} src={PICS[plant.id]} alt="" width={320} height={400} loading="lazy"
