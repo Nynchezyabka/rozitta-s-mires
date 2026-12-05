@@ -31,6 +31,7 @@ export type Database = {
           photo_paths: string[]
           revision: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           decide_by?: string | null
@@ -89,6 +90,7 @@ export type Database = {
           household_id: string
           id: string
           layer: string
+          location: string
           name: string
           owner: string
           photo_path: string | null
@@ -96,6 +98,7 @@ export type Database = {
           size: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           box_id?: string | null
           category?: string
@@ -104,6 +107,7 @@ export type Database = {
           household_id: string
           id?: string
           layer?: string
+          location?: string
           name?: string
           owner?: string
           photo_path?: string | null
@@ -119,6 +123,7 @@ export type Database = {
           household_id?: string
           id?: string
           layer?: string
+          location?: string
           name?: string
           owner?: string
           photo_path?: string | null
@@ -153,6 +158,7 @@ export type Database = {
           name: string
           position: number
         }
+        ComputedFields: never
         Insert: {
           color?: string
           created_at?: string
@@ -189,6 +195,7 @@ export type Database = {
           name: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           created_at?: string
@@ -217,6 +224,7 @@ export type Database = {
           name: string
           needs_review: boolean
         }
+        ComputedFields: never
         Insert: {
           author?: string | null
           box_id: string
@@ -265,6 +273,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           created_at?: string
@@ -303,6 +312,7 @@ export type Database = {
           packed_ids: string[]
           photo_path: string | null
         }
+        ComputedFields: never
         Insert: {
           cloth_ids?: string[]
           created_at?: string
@@ -346,6 +356,7 @@ export type Database = {
           title: string
           watered_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           fed_at?: string | null
@@ -409,7 +420,7 @@ export type Database = {
         Returns: undefined
       }
       k_get: { Args: { _token: string }; Returns: Json }
-      k_header_hid: { Args: never; Returns: string }
+      k_header_hid: { Args: Record<PropertyKey, never>; Returns: string }
       k_hid: { Args: { _token: string }; Returns: string }
       k_mark_thing: {
         Args: { _id: string; _kind: string; _token: string }

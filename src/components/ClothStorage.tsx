@@ -50,7 +50,7 @@ export function BoxClothes({ token, boxId, boxes }: { token: string; boxId: stri
       {list.map((c) => <article key={c.id} className="rounded-lg border-2 border-border bg-card p-2">
         <Button asChild variant="ghost" className="mb-2 h-auto w-full justify-start whitespace-normal p-0 text-left">
           <Link to="/wardrobe" search={{ item: c.id }}>{c.photo_url ? <img src={c.photo_url} alt="" className="h-16 w-16 shrink-0 rounded-md object-cover" /> : <span className="grid h-16 w-16 shrink-0 place-items-center bg-muted text-3xl">{LAYERS.find((l) => l.id === c.layer)?.icon}</span>}
-            <span className="min-w-0"><span className="block">{c.name}</span><span className="text-xs text-muted-foreground">{[c.owner, c.size].filter(Boolean).join(" · ")}</span></span>
+            <span className="min-w-0"><span className="block">{c.name}</span><span className="text-xs text-muted-foreground">{[c.owner, c.size, c.location].filter(Boolean).join(" · ")}</span></span>
           </Link>
         </Button>
         <ClothStorage cloth={c} token={token} boxes={boxes} />

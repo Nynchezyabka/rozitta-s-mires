@@ -58,6 +58,6 @@ export function selectedClothes<T extends { id: string }>(all: T[], ids: string[
   return all.filter((c) => wanted.has(c.id));
 }
 
-export function matchesCloth(c: { name: string; color: string; category: string; owner: string; size: string }, query: string, location = "") {
-  return matchesAll(`${c.name} ${c.color} ${c.category} ${c.owner} ${c.size} ${location}`, normSearch(query));
+export function matchesCloth(c: { name: string; color: string; category: string; owner: string; size: string; location?: string }, query: string, location = "") {
+  return matchesAll(`${c.name} ${c.color} ${c.category} ${c.owner} ${c.size} ${c.location ?? ""} ${location}`, normSearch(query));
 }

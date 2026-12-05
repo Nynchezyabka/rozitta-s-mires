@@ -34,4 +34,9 @@ describe("wardrobe", () => {
     expect(matchesCloth(garment, "черный спорт")).toBe(true);
     expect(matchesCloth(garment, "красный спорт")).toBe(false);
   });
+  it("home search matches garment shelf/location alongside chest location", () => {
+    const garment = { name: "Свитер", category: "", color: "синий", owner: "Наталия", size: "M", location: "2-я полка комода" };
+    expect(matchesCloth(garment, "полка комода")).toBe(true);
+    expect(matchesCloth(garment, "антресоль", "Антресоль в коридоре")).toBe(true);
+  });
 });

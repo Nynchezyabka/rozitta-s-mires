@@ -29,7 +29,7 @@ export const Route = createFileRoute("/wardrobe")({
 const PEOPLE_KEY = "wardrobe-people";
 const CATS_KEY = "wardrobe-categories";
 const readList = (k: string): string[] => { try { const v: unknown = JSON.parse(localStorage.getItem(k) ?? "[]"); return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []; } catch { return []; } };
-type Draft = { id?: string; owner: string; name: string; layer: string; season: string; status: string; size: string; category: string; color: string; box_id: string | null; photo: string | null; photo_url: string | null };
+type Draft = { id?: string; owner: string; name: string; layer: string; season: string; status: string; size: string; category: string; color: string; location: string; box_id: string | null; photo: string | null; photo_url: string | null };
 
 function Chips<T extends { id: string; label: string; icon?: string }>({ list, value, onChange, all }: { list: readonly T[]; value: string; onChange: (v: string) => void; all?: string }) {
   const cls = (on: boolean) => `h-auto shrink-0 rounded-full border-2 px-3 py-1 text-sm ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`;
@@ -66,6 +66,7 @@ function Wardrobe({ d, token }: { d: HouseholdData; token: string }) {
   const [text, setText] = useState("");
   const [color, setColor] = useState("");
   const colors = [...new Set(clothes.map((c) => c.color).filter(Boolean))].sort();
+  const places = useMemo(() => [...new Set(clothes.map((c) => c.location).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ru")), [clothes]);
   const [tab, setTab] = useState<"things" | "looks">("things");
   const oq = useQuery({ queryKey: ["outfits", token], queryFn: () => getOutfits({ data: { token } }) });
   const outfits = oq.data ?? [];
@@ -75,7 +76,7 @@ function Wardrobe({ d, token }: { d: HouseholdData; token: string }) {
   const [season, setSeason] = useState("");
   const [layer, setLayer] = useState("");
   const [size, setSize] = useState("");
-  const shown = clothes.filter((c) => (!owner || c.owner === owner) && (!status || c.status === status) && (!season || c.season === season || c.season === "all") && (!layer || c.layer === layer) && (!color || c.color === color) && (!cat || c.category === cat) && (!text.trim() || matchesAll(`${c.name} ${c.color} ${c.category}`, normSearch(text))) && sizeMatches(c.size, size));
+  const shown = clothes.filter((c) => (!owner || c.owner === owner) && (!status || c.status === status) && (!season || c.season === season || c.season === "all") && (!layer || c.layer === layer) && (!color || c.color === color) && (!cat || c.category === cat) && (!text.trim() || matchesAll(`${c.name} ${c.color} ${c.category} ${c.location}`, normSearch(text))) && sizeMatches(c.size, size));
 
   const [draft, setDraft] = useState<Draft | null>(null);
   const { item } = Route.useSearch();
@@ -88,7 +89,7 @@ function Wardrobe({ d, token }: { d: HouseholdData; token: string }) {
   const [outfit, setOutfit] = useState<Cloth[] | null>(null);
   const refresh = () => qc.invalidateQueries({ queryKey: ["clothes", token] });
   const refreshLooks = () => qc.invalidateQueries({ queryKey: ["outfits", token] });
-  const blank = (): Draft => ({ owner, name: "", layer: layer || "top", season: season || currentSeason(), status: status || "closet", size: "", category: cat, color: "", box_id: null, photo: null, photo_url: null });
+  const blank = (): Draft => ({ owner, name: "", layer: layer || "top", season: season || currentSeason(), status: status || "closet", size: "", category: cat, color: "", location: "", box_id: null, photo: null, photo_url: null });
 
   return (
     <div className="space-y-3 pt-2 pb-24">
@@ -130,6 +131,7 @@ function Wardrobe({ d, token }: { d: HouseholdData; token: string }) {
               <div className="space-y-0.5 p-2">
                 <p className="line-clamp-2 text-sm font-medium">{c.name || "Без названия"}</p>
                 <p className="text-xs text-muted-foreground">{STATUSES.find((s) => s.id === c.status)?.icon} {SEASONS.find((s) => s.id === c.season)?.icon}{c.size ? ` · ${c.size}` : ""}{c.owner ? ` · ${c.owner}` : ""}</p>
+                {c.location && <p className="truncate text-xs text-muted-foreground">📍 {c.location}</p>}
                 {c.box_id && <p className="text-xs text-muted-foreground">📦 Сундук №{d.boxes.find((b) => b.id === c.box_id)?.number ?? "?"}</p>}
               </div>
             </Button>
@@ -142,7 +144,7 @@ function Wardrobe({ d, token }: { d: HouseholdData; token: string }) {
 
       <Button className="fixed bottom-24 right-6 z-40 h-14 rounded-full px-5 shadow-lg lg:bottom-6" onClick={() => tab === "looks" ? setLook({ name: "", owner, cloth_ids: [] }) : setDraft(blank())}><Plus className="mr-1" />{tab === "looks" ? "Образ" : "Вещь"}</Button>
 
-      {draft && <ClothDialog draft={draft} people={people} cats={cats} looks={outfits.filter((o) => draft.id && o.cloth_ids.includes(draft.id)).map((o) => o.name || "Без названия")} d={d} token={token} onClose={() => setDraft(null)} onSaved={refresh} />}
+      {draft && <ClothDialog draft={draft} people={people} cats={cats} places={places} looks={outfits.filter((o) => draft.id && o.cloth_ids.includes(draft.id)).map((o) => o.name || "Без названия")} d={d} token={token} onClose={() => setDraft(null)} onSaved={refresh} />}
       {look && <LookDialog look={look} clothes={clothes} people={people} token={token} onClose={() => setLook(null)} onSaved={refreshLooks} />}
       <Dialog open={!!outfit} onOpenChange={(o) => !o && setOutfit(null)}>
         <DialogContent>
@@ -162,7 +164,7 @@ function Wardrobe({ d, token }: { d: HouseholdData; token: string }) {
   );
 }
 
-function ClothDialog({ draft, people, cats, looks, d, token, onClose, onSaved }: { draft: Draft; people: string[]; cats: string[]; looks: string[]; d: HouseholdData; token: string; onClose: () => void; onSaved: () => void }) {
+function ClothDialog({ draft, people, cats, places, looks, d, token, onClose, onSaved }: { draft: Draft; people: string[]; cats: string[]; places: string[]; looks: string[]; d: HouseholdData; token: string; onClose: () => void; onSaved: () => void }) {
   const [f, setF] = useState(draft);
   const [busy, setBusy] = useState<"" | "ai" | "save">("");
   const file = useRef<HTMLInputElement>(null);
@@ -183,7 +185,7 @@ function ClothDialog({ draft, people, cats, looks, d, token, onClose, onSaved }:
     if (!f.name.trim()) { toast.error("Дайте вещи название"); return; }
     setBusy("save");
     try {
-      await saveCloth({ data: { token, id: f.id, owner: f.owner, name: f.name.trim(), layer: f.layer, season: f.season, status: f.status, size: f.size.trim(), category: f.category.trim(), color: f.color.trim(), box_id: f.box_id, photo: f.photo } });
+      await saveCloth({ data: { token, id: f.id, owner: f.owner, name: f.name.trim(), layer: f.layer, season: f.season, status: f.status, size: f.size.trim(), category: f.category.trim(), color: f.color.trim(), location: f.location.trim(), box_id: f.box_id, photo: f.photo } });
       onSaved(); onClose(); toast.success("Вещь в гардеробе");
     } catch (e) { toast.error(e instanceof Error ? e.message : "Не сохранилось"); setBusy(""); }
   }
@@ -212,6 +214,8 @@ function ClothDialog({ draft, people, cats, looks, d, token, onClose, onSaved }:
         <Input value={f.category} onChange={(e) => set({ category: e.target.value })} list="cloth-cats" placeholder="Своя категория: пижамы, спорт…" />
         <datalist id="cloth-cats">{cats.map((c) => <option key={c} value={c} />)}</datalist>
         {looks.length > 0 && <p className="text-xs text-muted-foreground">✨ Входит в образы: {looks.join(", ")}</p>}
+        <Input value={f.location} onChange={(e) => set({ location: e.target.value })} list="cloth-places" placeholder="Где лежит: 2-я полка, комод, штанга…" />
+        <datalist id="cloth-places">{places.map((p) => <option key={p} value={p} />)}</datalist>
         <select value={f.box_id ?? ""} onChange={(e) => set(clothDestination(f.status, e.target.value || null))} className="h-10 w-full rounded-md border-2 border-border bg-card px-2 text-sm">
           <option value="">Не в сундуке</option>
           {d.boxes.map((b) => <option key={b.id} value={b.id}>📦 №{b.number}{b.note ? ` — ${b.note.slice(0, 40)}` : ""}{b.location ? ` (${b.location})` : ""}</option>)}
