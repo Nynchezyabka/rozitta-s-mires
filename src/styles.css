@@ -224,6 +224,6 @@ h1 { animation: shimmer 6s ease-in-out infinite; }
 .garden-lemon::before { content: ""; position: absolute; width: 45%; height: 6%; bottom: -2%; left: 28%; background: var(--garden-contact-shadow); border-radius: 50%; filter: blur(2px); }
 .garden-room-glasshouse .garden-fog { opacity: .12; }
 .garden-passage:focus-visible { outline: 2px solid var(--garden-gold); }
-.garden-passage-open { animation: garden-passage-glow 2.6s ease-in-out infinite alternate; }
-@keyframes garden-passage-glow { from { box-shadow: 0 0 0 0 transparent; } to { box-shadow: 0 0 18px 2px color-mix(in oklab, var(--garden-gold) 55%, transparent); } }
+.garden-passage-open { border-color: color-mix(in oklab, var(--garden-gold) 75%, transparent); animation: garden-passage-glow 2.6s ease-in-out infinite alternate; }
+@keyframes garden-passage-glow { from { box-shadow: inset 0 0 9px color-mix(in oklab, var(--garden-gold) 30%, transparent), 0 0 10px color-mix(in oklab, var(--garden-gold) 40%, transparent); } to { box-shadow: inset 0 0 16px color-mix(in oklab, var(--garden-gold) 45%, transparent), 0 0 18px 2px color-mix(in oklab, var(--garden-gold) 65%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .garden-passage-open { animation: none; box-shadow: var(--garden-glow); } }
