@@ -1,7 +1,7 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { useEffect, useState, type ReactNode } from "react";
-import { Home, Printer, Users, Hourglass, Settings, BookOpen, HelpCircle, Menu, Sprout, Save, ArrowLeft, Tag, Shirt, Trash2 } from "lucide-react";
+import { Home, Printer, Users, Hourglass, Settings, BookOpen, HelpCircle, Menu, Sprout, Save, ArrowLeft, Package, Shapes, Shirt, Trash2 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
@@ -109,9 +109,9 @@ function MoreMenu() {
 }
 
 const nav = [
-  { to: "/", label: "Сундуки", icon: Home },
-  { to: "/house", label: "Дом", icon: Sprout },
-  { to: "/tags", label: "Вещи", icon: Tag },
+  { to: "/", label: "Сундуки", icon: Package },
+  { to: "/house", label: "Дом", icon: Home },
+  { to: "/tags", label: "Вещи", icon: Shapes },
 ] as const;
 
 const more = [
