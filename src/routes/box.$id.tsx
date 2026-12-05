@@ -13,7 +13,7 @@ import { CreateGroup } from "@/components/CreateGroup";
 import { AppShell } from "@/components/AppShell";
 import { ItemsEditor, GroupPicker, isLater, KidsPicker, LocationInput, type EditItem } from "@/components/BoxParts";
 import { isClothingGroup } from "@/lib/clothing-group";
-import { roomForLocation } from "@/lib/rooms";
+import { roomForLocation, roomTitle, useRoomNames } from "@/lib/rooms";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -56,6 +56,7 @@ function BoxEdit({ d, token, id }: { d: HouseholdData; token: string; id: string
   const [busy, setBusy] = useState(false);
   const [moveOpen, setMoveOpen] = useState(false);
   const [moveTo, setMoveTo] = useState("");
+  const [roomNames] = useRoomNames();
   const [base, setBase] = useState("");
   const [revision, setRevision] = useState<number | undefined>(undefined);
   const [conflict, setConflict] = useState(false);
@@ -87,7 +88,7 @@ function BoxEdit({ d, token, id }: { d: HouseholdData; token: string; id: string
 
   if (!box) return <MissingBox id={id} token={token} />;
   const group = d.groups.find((g) => g.id === groupId);
-  const room = roomForLocation(box.location);
+  const room = roomForLocation(box.location, roomNames);
 
   const save = async () => {
     setBusy(true);
@@ -133,7 +134,7 @@ function BoxEdit({ d, token, id }: { d: HouseholdData; token: string; id: string
     <div className="space-y-5 pt-2" data-unsaved={dirty ? "true" : undefined}>
       <nav aria-label="Путь к сундуку" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
         <Link to="/house" className="text-primary hover:underline">Дом</Link>
-        {room && <><span aria-hidden className="text-muted-foreground">›</span><Link to="/house/$space" params={{ space: room.key }} className="text-primary hover:underline">{room.title}</Link></>}
+        {room && <><span aria-hidden className="text-muted-foreground">›</span><Link to="/house/$space" params={{ space: room.key }} className="text-primary hover:underline">{roomTitle(room, roomNames)}</Link></>}
         <span aria-hidden className="text-muted-foreground">›</span><span aria-current="page">Сундук №{box.number}</span>
       </nav>
       {conflict && <section role="alert" className="space-y-3 border-l-4 border-warning bg-card p-3">

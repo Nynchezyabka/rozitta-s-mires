@@ -47,4 +47,10 @@ t2("everyday room names map to their rooms", () => {
   e2(rfl("Прихожая / антресоль")?.key).toBe("wardrobe");
   e2(rfl("Книги и кабинет")?.key).toBe("library");
   e2(rfl("Библиотека фолиантов")?.key).toBe("library");
+  e2(rfl("Комната, диван")?.key).toBe("living");
+  e2(rfl("Сарай, полка с банками")?.key).toBe("dacha");
+  e2(rfl("Чердак, старый сундук")?.key).toBe("attic");
+  e2(rfl("Веранда, самовар")?.key).toBe("verandah");
+  e2(rfl("Зал, комод", { living: "Зал" })?.key).toBe("living");
+  e2(rfl("Моя берлога, шкаф", { living: "Моя берлога" })?.key).toBe("living");
 });

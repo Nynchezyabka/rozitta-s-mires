@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ROOMS, DEFAULT_ROOMS, getShownRooms } from "@/lib/rooms";
+import { ROOMS, DEFAULT_ROOMS, getShownRooms, roomTitle, useRoomNames } from "@/lib/rooms";
 import { X, Plus, Check } from "lucide-react";
 import { TagChip } from "@/components/TagChip";
 import { Input } from "@/components/ui/input";
@@ -143,15 +143,17 @@ export function byFrequency(known: (string | null)[]): string[] {
 export function LocationInput({ value, onChange, known }: { value: string; onChange: (v: string) => void; known: (string | null)[] }) {
   const opts = byFrequency(known);
   const [shown, setShown] = useState<string[]>(DEFAULT_ROOMS);
+  const [names] = useRoomNames();
   useEffect(() => setShown(getShownRooms()), []);
   const rooms = ROOMS.filter((r) => r.key !== "other" && shown.includes(r.key));
   return (
     <div className="space-y-2">
       <p className="text-sm text-muted-foreground">Комната — одним нажатием, уточнение можно дописать:</p>
       <div className="flex flex-wrap gap-1.5">
-        {rooms.map((r) => (
-          <button type="button" key={r.key} onClick={() => onChange(r.title)} className={`rounded-full px-3 py-1.5 text-sm ${value === r.title ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>{r.icon} {r.title}</button>
-        ))}
+        {rooms.map((r) => {
+          const title = roomTitle(r, names);
+          return <button type="button" key={r.key} onClick={() => onChange(title)} className={`rounded-full px-3 py-1.5 text-sm ${value === title ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>{r.icon} {title}</button>;
+        })}
       </div>
       <input list="known-places" value={value} onChange={(e) => onChange(e.target.value)} placeholder="Балкон, шкаф в коридоре, дача…"
         className="h-11 w-full rounded-xl border border-input bg-background px-3 text-base" />

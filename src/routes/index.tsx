@@ -3,7 +3,7 @@ import { normSearch, matchesAll } from "@/lib/search";
 import { DueBadge, LocationPath } from "@/components/BoxBits";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ROOMS, roomForLocation } from "@/lib/rooms";
+import { ROOMS, roomForLocation, roomTitle, useRoomNames } from "@/lib/rooms";
 import { useQueries } from "@tanstack/react-query";
 import { householdQuery, setToken, useHouses, useToken } from "@/lib/household";
 import { Search, Plus } from "lucide-react";
@@ -55,7 +55,8 @@ function Home({ d }: { d: HouseholdData }) {
   const query = normSearch(q);
   const hits = query ? d.items.filter((it) => matchesAll(`${it.name} ${it.author ?? ""} ${it.category ?? ""}`, query)) : [];
   const [roomFilter, setRoomFilter] = useState<string | null>(null);
-  const roomOf = useMemo(() => Object.fromEntries(d.boxes.map((b) => [b.id, roomForLocation(b.location)?.key ?? "other"])), [d.boxes]);
+  const [roomNames] = useRoomNames();
+  const roomOf = useMemo(() => Object.fromEntries(d.boxes.map((b) => [b.id, roomForLocation(b.location, roomNames)?.key ?? "other"])), [d.boxes, roomNames]);
   const roomChips = ROOMS.map((r) => ({ r, n: d.boxes.filter((b) => roomOf[b.id] === r.key).length })).filter((x) => x.n > 0);
   const boxes = d.boxes.filter((b) => {
     if (groupFilter && b.group_id !== groupFilter) return false;
@@ -164,7 +165,7 @@ function Home({ d }: { d: HouseholdData }) {
           {quickNoteHits.slice(0, 30).map(({ note, room, t, house }) => (
             <Link key={`${t}-${note.id}`} to="/house/$space" params={{ space: room.key }} hash={`quick-note-${note.id}`} onClick={() => { if (t !== token) setToken(t); }} className="block min-w-0 rounded-2xl bg-card p-3">
               <span className="block break-words font-medium">{note.title}</span>
-              <span className="block text-xs text-muted-foreground">{room.icon} {room.title}</span>
+              <span className="block text-xs text-muted-foreground">{room.icon} {roomTitle(room, roomNames)}</span>
               {house && <span className="block text-xs text-accent">🏠 {house}</span>}
             </Link>
           ))}
@@ -201,7 +202,7 @@ function Home({ d }: { d: HouseholdData }) {
           <button onClick={() => setRoomFilter(null)} className={`shrink-0 rounded-full px-3 py-1 text-sm ${!roomFilter ? "bg-primary text-primary-foreground" : "bg-card"}`}>🏠 Все комнаты</button>
           {roomChips.map(({ r, n }) => (
             <button key={r.key} onClick={() => setRoomFilter(roomFilter === r.key ? null : r.key)} className={`shrink-0 rounded-full px-3 py-1 text-sm ${roomFilter === r.key ? "bg-primary text-primary-foreground" : "bg-card"}`}>
-              {r.icon} {r.title} · {n}
+              {r.icon} {roomTitle(r, roomNames)} · {n}
             </button>
           ))}
         </div>
