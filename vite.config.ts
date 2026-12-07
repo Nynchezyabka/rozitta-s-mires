@@ -9,6 +9,7 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { VitePWA } from "vite-plugin-pwa";
+import { readdirSync, readFileSync } from "node:fs";
 
 export default defineConfig({
   plugins: [VitePWA({
@@ -16,6 +17,10 @@ export default defineConfig({
     injectRegister: null, registerType: "autoUpdate", manifest: false,
     devOptions: { enabled: false },
     workbox: {
+      additionalManifestEntries: readdirSync("src/assets").filter((file) => file.endsWith(".asset.json")).map((file) => {
+        const asset = JSON.parse(readFileSync(`src/assets/${file}`, "utf8")) as { url: string; asset_id: string };
+        return { url: asset.url, revision: asset.asset_id };
+      }),
       globPatterns: ["assets/**/*.{js,css,webp,png,jpg,woff2}"],
       maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
       navigateFallback: null,
