@@ -26,6 +26,12 @@ describe("rooms", () => {
     expect(roomForLocation("Кухня, шкаф")?.key).toBe("kitchen");
     expect(roomForLocation("Спортивные вещи в гараже")?.key).toBe("garage");
   });
+  it("keeps the office separate from the book corner", () => {
+    expect(roomForLocation("Кабинет, шкаф с книгами")?.key).toBe("office");
+    expect(roomForLocation("Библиотека, письменный стол")?.key).toBe("library");
+    expect(roomForLocation("Рабочий стол в спальне")?.key).toBe("bedroom");
+    expect(roomForLocation("Мой кабинет, полка", { office: "Мой кабинет" })?.key).toBe("office");
+  });
   it("uses the first physical room when a path names several", () => {
     expect(roomForLocation("Дача, кухня, шкаф")?.key).toBe("dacha");
   });
@@ -45,7 +51,7 @@ import { test as t2, expect as e2 } from "vitest";
 t2("everyday room names map to their rooms", () => {
   e2(rfl("Спальня / тумбочка")?.key).toBe("bedroom");
   e2(rfl("Прихожая / антресоль")?.key).toBe("wardrobe");
-  e2(rfl("Книги и кабинет")?.key).toBe("library");
+  e2(rfl("Книги и кабинет")?.key).toBe("office");
   e2(rfl("Библиотека фолиантов")?.key).toBe("library");
   e2(rfl("Комната, диван")?.key).toBe("living");
   e2(rfl("Сарай, полка с банками")?.key).toBe("dacha");

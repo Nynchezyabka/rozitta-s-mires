@@ -50,7 +50,7 @@ function House({ d }: { d: HouseholdData }) {
           const title = roomTitle(r, names);
           const body = (
             <>
-              {r.img ? <img src={r.img} alt="" loading="lazy" className="pixel h-20 w-20 object-contain" /> : <span className="flex h-20 items-center text-5xl" aria-hidden>{r.icon}</span>}
+              {r.img ? <img src={r.img} alt="" width={640} height={640} loading="lazy" className="pixel h-20 w-20 object-contain" /> : <span className="flex h-20 items-center text-5xl" aria-hidden>{r.icon}</span>}
               <span className="text-sm font-semibold">{title}</span>
               <span className="text-xs text-muted-foreground">{edit ? (on ? "✓ показывать" : "скрыта") : n ? `${n} сундук.` : r.hint}</span>
             </>

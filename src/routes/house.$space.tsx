@@ -38,7 +38,7 @@ function RoomPage({ r, d, token }: { r: Room; d: HouseholdData; token: string })
     <div className="space-y-4 pt-2">
       <Link to="/house" className="inline-flex items-center gap-1 text-sm text-muted-foreground"><ArrowLeft className="h-4 w-4" />Все комнаты</Link>
       <div className="flex items-center gap-3">
-        {r.img ? <img src={r.img} alt="" className="pixel h-20 w-20 shrink-0 object-contain" /> : <span className="text-5xl" aria-hidden>{r.icon}</span>}
+        {r.img ? <img src={r.img} alt="" width={640} height={640} fetchPriority="high" className="pixel h-20 w-20 shrink-0 object-contain" /> : <span className="text-5xl" aria-hidden>{r.icon}</span>}
         <div className="min-w-0">
           <h1 className="font-display text-base leading-snug text-primary">{title}</h1>
           <p className="text-sm text-muted-foreground">{r.hint}</p>

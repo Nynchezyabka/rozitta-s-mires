@@ -5,7 +5,7 @@ import library from "@/assets/space-library.webp";
 import plants from "@/assets/space-plants.webp";
 import rozitta from "@/assets/rozitta.webp";
 import cabbage from "@/assets/cabbage.webp";
-import room_living from "@/assets/space-living.webp";
+import livingAsset from "@/assets/space-living.asset.json";
 import room_music from "@/assets/space-music.webp";
 import room_memory from "@/assets/space-memory.webp";
 import room_workshop from "@/assets/space-workshop.webp";
@@ -15,19 +15,21 @@ import room_garage from "@/assets/space-garage.webp";
 import room_sport from "@/assets/space-sport.webp";
 import room_beauty from "@/assets/space-beauty.webp";
 import room_balcony from "@/assets/space-balcony.webp";
-import room_dacha from "@/assets/space-dacha.webp";
-import room_attic from "@/assets/space-attic.webp";
-import room_verandah from "@/assets/space-verandah.webp";
+import shedAsset from "@/assets/space-dacha.asset.json";
+import atticAsset from "@/assets/space-attic.asset.json";
+import verandahAsset from "@/assets/space-verandah.asset.json";
+import officeAsset from "@/assets/space-office.asset.json";
 import { searchWords } from "./search";
 
 /** A room groups chests by words found in their "Где стоит" text. `notes` links the old quick list. */
 export type Room = { key: string; title: string; icon: string; hint: string; img?: string; words: string[]; notes?: string };
 
 export const ROOMS: Room[] = [
-  { key: "living", img: room_living, title: "Комната", icon: "🛋️", hint: "Диван, стеллажи, всё под рукой", words: ["комнат", "зал", "гостин", "диван"] },
+  { key: "living", img: livingAsset.url, title: "Комната", icon: "🛋️", hint: "Диван, стеллажи, всё под рукой", words: ["комнат", "зал", "гостин", "диван"] },
   { key: "wardrobe", title: "Прихожая и шкафы", icon: "🚪", hint: "Одежда, пледы, сезонное", img: wardrobe, words: ["шкаф", "кладов", "гардероб", "антресол", "коридор", "прихож"], notes: "wardrobe" },
   { key: "kitchen", title: "Кухня", icon: "❄️", hint: "Посуда, запасы, морозилка", img: fridge, words: ["кухн", "холодил", "морозил", "буфет"], notes: "fridge" },
-  { key: "library", title: "Книги и кабинет", icon: "📚", hint: "Книги, журналы, комиксы", img: library, words: ["библиот", "книж", "книг", "кабинет"], notes: "library" },
+  { key: "library", title: "Книги", icon: "📚", hint: "Книги, журналы, комиксы", img: library, words: ["библиот", "книж", "книг"], notes: "library" },
+  { key: "office", title: "Кабинет", icon: "🖋️", hint: "Рабочий стол, папки, письменные принадлежности", img: officeAsset.url, words: ["кабинет", "рабочий стол", "письменный стол"] },
   { key: "music", img: room_music, title: "Музыка и пластинки", icon: "📻", hint: "Винил, кассеты, диафильмы, видео", words: ["фонотек", "винил", "пластин", "граммоф", "проигрыв", "стеллаж с музык", "музык"] },
   { key: "memory", img: room_memory, title: "Фото и архив", icon: "🎞️", hint: "Фото, плёнки, письма, VHS", words: ["архив", "памят", "альбом"] },
   { key: "workshop", img: room_workshop, title: "Мастерская", icon: "🛠️", hint: "Инструменты, ремонт, запчасти", words: ["мастерск", "инструмент", "верстак"] },
@@ -38,9 +40,9 @@ export const ROOMS: Room[] = [
   { key: "sport", img: room_sport, title: "Спорт и колёса", icon: "🚲", hint: "Велосипеды, лыжи, походное", words: ["спорт", "велосип", "тренаж", "походн"] },
   { key: "beauty", img: room_beauty, title: "Ванная и косметика", icon: "🪞", hint: "Косметика, украшения, сумки", words: ["будуар", "ванн", "туалетн", "трюмо", "комод", "косметич", "шкатулк"] },
   { key: "balcony", img: room_balcony, title: "Балкон и лоджия", icon: "🪴", hint: "Сезонное, банки, ящики", words: ["балкон", "лоджи"] },
-  { key: "dacha", img: room_dacha, title: "Сарай", icon: "🏡", hint: "Садовое, погреб, удобрения", words: ["сара", "погреб", "подвал", "хозблок", "дач"] },
-  { key: "attic", img: room_attic, title: "Чердак", icon: "🕸️", hint: "Сундуки, старые вещи, сушёные травы", words: ["чердак", "мансард", "под крыш"] },
-  { key: "verandah", img: room_verandah, title: "Веранда", icon: "🫖", hint: "Самовар, варенье, дачная посуда", words: ["веранд", "террас", "крыльц"] },
+  { key: "dacha", img: shedAsset.url, title: "Сарай", icon: "🏡", hint: "Садовое, погреб, удобрения", words: ["сара", "погреб", "подвал", "хозблок", "дач"] },
+  { key: "attic", img: atticAsset.url, title: "Чердак", icon: "🕸️", hint: "Сундуки, старые вещи, сушёные травы", words: ["чердак", "мансард", "под крыш"] },
+  { key: "verandah", img: verandahAsset.url, title: "Веранда", icon: "🫖", hint: "Самовар, варенье, дачная посуда", words: ["веранд", "террас", "крыльц"] },
   { key: "plants", title: "Растения", icon: "🌿", hint: "Растения: полив и подкормка", img: plants, words: ["оранжер", "подоконник", "растен"], notes: "plants" },
   { key: "aid", title: "Аптечка", icon: "💊", hint: "Лекарства и пластыри", img: rozitta, words: ["аптечк", "лекарств"], notes: "aid" },
   { key: "other", title: "Всё остальное", icon: "🥬", hint: "Без комнаты", img: cabbage, words: [], notes: "home" },
@@ -52,7 +54,7 @@ export const roomByKey = (k: string) => ROOMS.find((r) => r.key === k);
 /** Physical rooms outrank furniture/content: a wardrobe in a nursery belongs to the nursery. */
 const PLACE_WORDS: Record<string, string[]> = {
   living: ["комнат", "зал"], bedroom: ["спальн"], wardrobe: ["гардероб", "кладов", "коридор", "прихож"], kitchen: ["кухн"],
-  library: ["библиот", "кабинет"], music: ["фонотек"], memory: ["архив"],
+  library: ["библиот"], office: ["кабинет"], music: ["фонотек"], memory: ["архив"],
   workshop: ["мастерск"], art: ["студи", "художеств"], kids: ["детск"],
   garage: ["гараж"], sport: ["спортзал"], beauty: ["будуар", "ванн"],
   balcony: ["балкон", "лоджи"], dacha: ["сара", "погреб", "подвал", "хозблок", "дач"],

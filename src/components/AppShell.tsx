@@ -94,7 +94,6 @@ function MoreMenu() {
         <DropdownMenuSeparator />
         <p className="px-2 pb-1 pt-2 text-[10px] uppercase tracking-wide text-muted-foreground">Семья и сундуки</p>
         <DropdownMenuItem asChild><Link to="/family"><Users className="mr-2 h-4 w-4" />Семья и дом</Link></DropdownMenuItem>
-        <DropdownMenuItem asChild><Link to="/wardrobe"><span className="mr-2 w-4 text-center">👗</span>Гардероб</Link></DropdownMenuItem>
         <DropdownMenuItem asChild><Link to="/stickers"><Printer className="mr-2 h-4 w-4" />Наклейки</Link></DropdownMenuItem>
         <DropdownMenuItem asChild><Link to="/trash"><Trash2 className="mr-2 h-4 w-4" />Корзина</Link></DropdownMenuItem>
         <DropdownMenuSeparator />
@@ -111,6 +110,7 @@ function MoreMenu() {
 const nav = [
   { to: "/", label: "Сундуки", icon: Package },
   { to: "/house", label: "Дом", icon: Home },
+  { to: "/wardrobe", label: "Гардероб", icon: Shirt },
   { to: "/tags", label: "Вещи", icon: Shapes },
 ] as const;
 
@@ -118,7 +118,6 @@ const more = [
   { to: "/garden", label: "Таинственный сад", icon: Sprout },
   { to: "/grimoire", label: "Хозяйственная тетрадь", icon: BookOpen },
   { to: "/family", label: "Семья и дом", icon: Users },
-  { to: "/wardrobe", label: "Гардероб", icon: Shirt },
   { to: "/stickers", label: "Наклейки", icon: Printer },
   { to: "/trash", label: "Корзина", icon: Trash2 },
   { to: "/backup", label: "Копия и обновления", icon: Save },
@@ -129,7 +128,7 @@ const more = [
 function BackButton() {
   const router = useRouter();
   const path = useRouterState({ select: (s) => s.location.pathname });
-  if (path === "/" || path === "/house" || path === "/tags") return null;
+  if (path === "/" || path === "/house" || path === "/wardrobe" || path === "/tags") return null;
   return (
     <button
       aria-label="Назад"
