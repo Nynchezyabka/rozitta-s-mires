@@ -9,41 +9,25 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { VitePWA } from "vite-plugin-pwa";
-import { readdirSync, readFileSync } from "node:fs";
+import { workboxOptions } from "./scripts/offline-worker.mjs";
+
+// A static site needs no server bundle: without the deploy plugin every host gets the same dist/client folder,
+// and scripts/static-finish.mjs writes its offline worker there.
+const staticBuild = !!process.env['STATIC_BUILD'];
 
 export default defineConfig({
+  ...(staticBuild ? { nitro: false as const } : {}),
   plugins: [VitePWA({
-    strategies: "generateSW", filename: "sw.js", outDir: "dist/client",
+    strategies: "generateSW", filename: "sw.js", outDir: "dist/client", disable: staticBuild,
     injectRegister: null, registerType: "autoUpdate", manifest: false,
     devOptions: { enabled: false },
-    workbox: {
-      additionalManifestEntries: readdirSync("src/assets").filter((file) => file.endsWith(".asset.json")).map((file) => {
-        const asset = JSON.parse(readFileSync(`src/assets/${file}`, "utf8")) as { url: string; asset_id: string };
-        return { url: asset.url, revision: asset.asset_id };
-      }),
-      globPatterns: ["assets/**/*.{js,css,webp,png,jpg,woff2}"],
-      maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
-      navigateFallback: null,
-      cleanupOutdatedCaches: true,
-      runtimeCaching: [
-        { urlPattern: ({ request, url, sameOrigin }) => sameOrigin && request.mode === "navigate" && !url.pathname.startsWith("/~oauth"), handler: "NetworkFirst", options: {
-          cacheName: "rozitta-pages-v1", networkTimeoutSeconds: 3, expiration: { maxEntries: 40 },
-          plugins: [{ handlerDidError: async () => {
-            const cache = await caches.open("rozitta-pages-v1");
-            const shell = await cache.match("/");
-            if (!shell) throw new Error("No offline app shell");
-            return shell;
-          } }],
-        } },
-        { urlPattern: ({ url, sameOrigin }) => sameOrigin && /^\/assets\/.*-[a-zA-Z0-9_-]{6,}\.(js|css|webp|png|jpg|woff2)$/.test(url.pathname), handler: "CacheFirst", options: { cacheName: "rozitta-assets-v1", expiration: { maxEntries: 350 } } },
-      ],
-    },
+    workbox: workboxOptions,
   })],
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
     // STATIC_BUILD=1 bun run build → static site (for Layero etc.); data goes browser → database directly.
-    ...(process.env['STATIC_BUILD'] ? { spa: { enabled: true } } : {}),
+    ...(staticBuild ? { spa: { enabled: true } } : {}),
   },
 });
