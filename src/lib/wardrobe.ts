@@ -12,6 +12,7 @@ export const SEASONS = [
 export const STATUSES = [
   { id: "closet", label: "В шкафу", icon: "🚪" }, { id: "stored", label: "На хранении", icon: "📦" },
   { id: "grow", label: "На вырост", icon: "🌱" }, { id: "give", label: "Отдать", icon: "🎁" },
+  { id: "sale", label: "На продажу", icon: "💰" },
 ] as const;
 
 export const pick = <T extends { id: string }>(list: readonly T[], id: string | null | undefined, fallback: string) =>

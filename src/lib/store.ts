@@ -5,7 +5,7 @@ import { BoxConflictError, requireRevision } from "./box-conflict";
 import { assertOnline, offlineResources, readOffline } from "./offline-store";
 import { getPhotos, listPhotos, putPhotos, removePhotos, automaticPhotos } from "./local-photos";
 import { storageImage } from "./storage-image";
-import { missingSaveFunction, UPDATE_STORAGE } from "./save-error";
+import { missingFunction, missingSaveFunction, UPDATE_DATABASE, UPDATE_STORAGE } from "./save-error";
 
 /** Storage access scoped to one household: the token header is checked by storage policies. */
 const storages: Record<string, ReturnType<typeof createClient>> = {};
@@ -19,7 +19,7 @@ function photos(token: string) {
 const hids: Record<string, string> = {};
 
 type Tok = { token: string };
-type ItemIn = { name: string; kind?: string; author?: string | null; needs_review?: boolean; category?: string | null };
+type ItemIn = { name: string; kind?: string; author?: string | null; needs_review?: boolean; category?: string | null; for_sale?: boolean };
 
 async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   const token = args['_token'];
@@ -35,6 +35,7 @@ async function rpcRequest<T>(fn: string, args: Record<string, unknown>): Promise
     console.error(`[база] ${fn}:`, error);
     const m = error.message ?? "";
     if (missingSaveFunction(m)) throw new Error(UPDATE_STORAGE);
+    if (missingFunction(m)) throw new Error(UPDATE_DATABASE);
     if (m.includes("BOX_CONFLICT")) throw new BoxConflictError();
     if (/failed to fetch|networkerror|load failed|network request failed|fetch/i.test(m)) throw new Error("Не получилось — проверьте интернет");
     if (m.includes("Дом")) throw new Error(m);
@@ -46,9 +47,9 @@ async function rpcRequest<T>(fn: string, args: Record<string, unknown>): Promise
 export type HouseholdData = {
   household: { id: string; name: string };
   groups: { id: string; name: string; color: string; icon: string; position: number }[];
-  boxes: { id: string; number: number; revision?: number; group_id: string | null; photo_path: string | null; photo_url: string | null; photo_paths: string[]; photo_urls: string[]; photo_url_by_path?: Record<string, string>; note: string | null; decide_by: string | null; kid_size: string | null; kid_season: string | null; location: string | null; created_at: string }[];
+  boxes: { id: string; number: number; revision?: number; group_id: string | null; photo_path: string | null; photo_url: string | null; photo_paths: string[]; photo_urls: string[]; photo_url_by_path?: Record<string, string>; note: string | null; decide_by: string | null; kid_size: string | null; kid_season: string | null; location: string | null; created_at: string; for_sale?: boolean }[];
   notes: { id: string; title: string; body: string; updated_at: string }[];
-  items: { id: string; box_id: string; name: string; kind: string; author: string | null; needs_review: boolean; category: string | null }[];
+  items: { id: string; box_id: string; name: string; kind: string; author: string | null; needs_review: boolean; category: string | null; for_sale?: boolean }[];
 };
 
 export async function createHousehold({ data }: { data: { name: string } }) {
@@ -111,7 +112,7 @@ async function uploadPhoto(token: string, dataUrl: string, existingPath?: string
 }
 
 /** photos: full ordered list (data: URLs = new, others = existing storage paths), first is the cover. Omit to keep photos as is. */
-export async function saveBox({ data }: { data: Tok & { id?: string; revision?: number | undefined; number?: number; restore?: boolean; group_id: string | null; note?: string; decide_by?: string | null; kid_size?: string | null; kid_season?: string | null; location?: string | null; photo?: string | null; photos?: string[]; items: ItemIn[] } }) {
+export async function saveBox({ data }: { data: Tok & { id?: string; revision?: number | undefined; number?: number; restore?: boolean; group_id: string | null; note?: string; decide_by?: string | null; kid_size?: string | null; kid_season?: string | null; location?: string | null; for_sale?: boolean; photo?: string | null; photos?: string[]; items: ItemIn[] } }) {
   assertOnline();
   const revision = requireRevision(data.id, data.restore, data.revision);
   const list = data.photos ?? (data.photo ? [data.photo] : undefined);
@@ -131,7 +132,7 @@ export async function saveBox({ data }: { data: Tok & { id?: string; revision?: 
   const saved = await rpc<{ id: string; revision: number }>("k_save_box_checked", {
     _token: data.token,
     _revision: revision,
-    _box: { id: data.id ?? null, number: data.number ?? null, restore: !!data.restore, group_id: data.group_id, note: data.note ?? null, decide_by: data.decide_by || null, kid_size: data.kid_size || null, kid_season: data.kid_season || null, location: data.location || null, ...(photo_paths ? { photo_paths } : {}) },
+    _box: { id: data.id ?? null, number: data.number ?? null, restore: !!data.restore, group_id: data.group_id, note: data.note ?? null, decide_by: data.decide_by || null, kid_size: data.kid_size || null, kid_season: data.kid_season || null, location: data.location || null, ...(data.restore && data.for_sale ? { for_sale: true } : {}), ...(photo_paths ? { photo_paths } : {}) },
     _items: data.items,
   }).catch(async (error: unknown) => { await removePhotos(data.token, staging); throw error; });
   if (list) {
@@ -192,6 +193,14 @@ export async function restoreBox({ data }: { data: Tok & { id: string } }) {
 export type TrashedBox = { id: string; number: number; note: string | null; location: string | null; deleted_at: string };
 export async function getTrash({ data }: { data: Tok }): Promise<TrashedBox[]> {
   return (await rpc<TrashedBox[]>("k_trash", { _token: data.token })) ?? [];
+}
+/** Sale mark on a whole chest (no item) or on one thing in it. Returns the chest's new revision. */
+export async function setSale({ data }: { data: Tok & { box: string; item?: string; on: boolean } }) {
+  return { revision: await rpc<number>("k_set_sale", { _token: data.token, _box: data.box, _item: data.item ?? null, _on: data.on }) };
+}
+/** One thing is sold: it leaves its chest, the chest stays. */
+export async function sellItem({ data }: { data: Tok & { item: string } }) {
+  return { revision: await rpc<number>("k_sell_item", { _token: data.token, _item: data.item }) };
 }
 export async function decideBox({ data }: { data: Tok & { id: string; date: string | null } }) {
   await rpc("k_decide_box", { _token: data.token, _id: data.id, _date: data.date });

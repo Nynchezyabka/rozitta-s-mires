@@ -19,6 +19,7 @@ import room_shed from "@/assets/space-dacha.webp";
 import room_attic from "@/assets/space-attic.webp";
 import room_verandah from "@/assets/space-verandah.webp";
 import room_office from "@/assets/space-office.webp";
+import room_bedroom from "@/assets/space-bedroom.webp";
 import { searchWords } from "./search";
 
 /** A room groups chests by words found in their "Где стоит" text. `notes` links the old quick list. */
@@ -34,7 +35,7 @@ export const ROOMS: Room[] = [
   { key: "memory", img: room_memory, title: "Фото и архив", icon: "🎞️", hint: "Фото, плёнки, письма, VHS", words: ["архив", "памят", "альбом"] },
   { key: "workshop", img: room_workshop, title: "Мастерская", icon: "🛠️", hint: "Инструменты, ремонт, запчасти", words: ["мастерск", "инструмент", "верстак"] },
   { key: "art", img: room_art, title: "Творчество и рукоделие", icon: "🎨", hint: "Краски, холсты, рукоделие", words: ["художеств", "творч", "мольберт", "рукодел", "студи"] },
-  { key: "bedroom", title: "Спальня", icon: "🛏️", hint: "Постельное, пледы, тумбочки", words: ["спальн"] },
+  { key: "bedroom", img: room_bedroom, title: "Спальня", icon: "🛏️", hint: "Постельное, пледы, тумбочки", words: ["спальн"] },
   { key: "kids", img: room_kids, title: "Детская", icon: "🧸", hint: "Игрушки, одежда на вырост", words: ["детск"] },
   { key: "garage", img: room_garage, title: "Гараж", icon: "🚗", hint: "Колёса, лыжи, сноуборд", words: ["гараж"] },
   { key: "sport", img: room_sport, title: "Спорт и колёса", icon: "🚲", hint: "Велосипеды, лыжи, походное", words: ["спорт", "велосип", "тренаж", "походн"] },

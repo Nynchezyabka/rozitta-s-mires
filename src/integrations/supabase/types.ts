@@ -19,6 +19,7 @@ export type Database = {
           created_at: string
           decide_by: string | null
           deleted_at: string | null
+          for_sale: boolean
           group_id: string | null
           household_id: string
           id: string
@@ -36,6 +37,7 @@ export type Database = {
           created_at?: string
           decide_by?: string | null
           deleted_at?: string | null
+          for_sale?: boolean
           group_id?: string | null
           household_id: string
           id?: string
@@ -52,6 +54,7 @@ export type Database = {
           created_at?: string
           decide_by?: string | null
           deleted_at?: string | null
+          for_sale?: boolean
           group_id?: string | null
           household_id?: string
           id?: string
@@ -218,6 +221,7 @@ export type Database = {
           box_id: string
           category: string | null
           created_at: string
+          for_sale: boolean
           household_id: string
           id: string
           kind: string
@@ -230,6 +234,7 @@ export type Database = {
           box_id: string
           category?: string | null
           created_at?: string
+          for_sale?: boolean
           household_id: string
           id?: string
           kind?: string
@@ -241,6 +246,7 @@ export type Database = {
           box_id?: string
           category?: string | null
           created_at?: string
+          for_sale?: boolean
           household_id?: string
           id?: string
           kind?: string
@@ -472,9 +478,14 @@ export type Database = {
         }
         Returns: string
       }
+      k_sell_item: { Args: { _item: string; _token: string }; Returns: number }
       k_set_address: {
         Args: { _address: string; _token: string }
         Returns: undefined
+      }
+      k_set_sale: {
+        Args: { _box: string; _item: string; _on: boolean; _token: string }
+        Returns: number
       }
       k_things: { Args: { _token: string }; Returns: Json }
       k_trash: { Args: { _token: string }; Returns: Json }
