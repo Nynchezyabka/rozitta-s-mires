@@ -10,6 +10,12 @@ export type Backup = {
   device?: Record<string, string>;
 };
 
+/** An independent home cannot reuse ids belonging to the original home's chests. Keep numbers and links between items. */
+export function independentCopy(b: Backup, newId: () => string): Backup {
+  const ids = Object.fromEntries(b.boxes.map((box) => [box.id, newId()]));
+  return { ...b, boxes: b.boxes.map((box) => ({ ...box, id: ids[box.id]! })), items: b.items.filter((i) => ids[i.box_id]).map((i) => ({ ...i, box_id: ids[i.box_id]! })) };
+}
+
 export type RestorePlan = { add: Backup["boxes"]; same: number; conflicts: number[]; notes: Backup["notes"]; skipped?: number[] };
 
 /** What a restore will do: boxes already here (same id) are skipped; a number taken by another chest is a conflict. */

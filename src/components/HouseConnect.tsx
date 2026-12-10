@@ -23,7 +23,7 @@ export function HouseConnect() {
     <p className="text-sm text-muted-foreground">На другом устройстве откройте «Мои устройства» и покажите QR дома.</p>
     <Button variant="outline" className="h-12 w-full" disabled={busy} onClick={() => setScan(!scan)}>{scan ? "Закрыть камеру" : "Отсканировать QR дома"}</Button>
     {scan && <Camera onDone={() => setScan(false)} onText={(value) => void join(value)} />}
-    <label className="block space-y-1"><span className="text-sm">Ссылка или ключ дома</span><Input value={text} onChange={(e) => setText(e.target.value)} /></label>
+    <label className="block space-y-1"><span className="text-sm">Ссылка или ключ дома</span><Input id="connect-house-key" value={text} onChange={(e) => setText(e.target.value)} /></label>
     <Button disabled={busy || !text.trim()} className="w-full" onClick={() => void join(text)}>{busy ? "Проверяю…" : "Подключить дом"}</Button>
   </div>;
 }

@@ -248,6 +248,7 @@ function Home({ d }: { d: HouseholdData }) {
                   {its.some((i) => i.needs_review) && <span className="rounded bg-warning/40 px-1.5 text-xs">проверить</span>}
                 </div>
                 <GroupChip g={g} />
+                {(b.for_sale || its.some((i) => i.for_sale)) && <span className="inline-block rounded-full bg-warning/20 px-2 py-1 text-xs text-warning">💰 {b.for_sale ? "На продажу целиком" : "Есть вещи на продажу"}</span>}
                 <LocationPath value={b.location} />
                 <DueBadge date={b.decide_by} />
                 {clothingCount > 0 && <p className="text-xs text-muted-foreground">{its.length > 0 ? `Предметы: ${its.length} · ` : ""}👗 Одежда: {clothingCount}</p>}

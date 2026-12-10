@@ -120,6 +120,13 @@
       "when": 1796815753331,
       "tag": "0016_for_sale_marks",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796902808685,
+      "tag": "0017_sale_item_lock",
+      "breakpoints": true
     }
   ]
 }

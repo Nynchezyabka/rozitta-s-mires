@@ -30,7 +30,7 @@ export function Welcome({ foreignBox = false }: { foreignBox?: boolean }) {
         <div role="alert" className="relative z-[1] space-y-3 rounded-3xl border-2 border-primary bg-card/95 p-5">
           <p className="font-semibold">🐸 Это сундук из другого дома или другого браузера.</p>
           <p className="text-sm text-muted-foreground">Откройте приложение и отсканируйте наклейку кнопкой сканера.</p>
-          <Button className="h-12 w-full" onClick={() => document.getElementById("house-name")?.focus()}>Войти по ссылке-ключу</Button>
+          <Button className="h-12 w-full" onClick={() => document.getElementById("connect-house-key")?.focus()}>Войти по ссылке-ключу</Button>
         </div>
       )}
       <div className="relative z-[1] space-y-3 rounded-3xl bg-card/90 backdrop-blur p-5 shadow-sm">
