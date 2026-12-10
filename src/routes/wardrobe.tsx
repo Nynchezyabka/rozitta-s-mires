@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Checkbox } from "@/components/ui/checkbox";
 import { ClothStorage } from "@/components/ClothStorage";
 import { compressImage } from "@/lib/household";
+import { celebrateSale } from "@/lib/sale";
 import { deleteCloth, deleteOutfit, getClothes, getOutfits, saveCloth, saveOutfit, type Cloth, type HouseholdData, type Outfit } from "@/lib/store";
 import { getAiKey, isAiConfigured, recognizeCloth } from "@/lib/ai-key";
 import { LAYERS, SEASONS, STATUSES, clothDestination, selectedClothes, currentSeason, pick, pickOutfit, sizeMatches } from "@/lib/wardrobe";
@@ -222,6 +223,7 @@ function ClothDialog({ draft, people, cats, places, looks, d, token, onClose, on
         </select>
         <div className="flex gap-2">
           <Button className="flex-1" onClick={save} disabled={!!busy || !f.name.trim()}>{busy === "save" ? "Сохраняю…" : "Сохранить"}</Button>
+          {f.id && f.status === "sale" && <Button variant="secondary" onClick={async () => { if (!f.id) return; if (!confirm(`Продана вещь «${f.name}»? Она уйдёт из гардероба, сундук останется.`)) return; try { await deleteCloth({ data: { token, id: f.id } }); onSaved(); onClose(); celebrateSale(`Продано: ${f.name}`); } catch (e) { toast.error((e as Error).message); } }}>Продано</Button>}
           {f.id && <Button variant="ghost" size="icon" onClick={remove} aria-label="Удалить"><Trash2 /></Button>}
         </div>
       </DialogContent>

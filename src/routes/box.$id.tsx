@@ -20,6 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { type HouseholdData } from "@/lib/household";
 import { deleteBox, restoreBox, saveBox, moveBox, getHousehold } from "@/lib/store";
 import { BoxConflictError } from "@/lib/box-conflict";
+import { SaleControls } from "@/components/SaleControls";
 import { useOffline } from "@/lib/use-offline";
 
 export const Route = createFileRoute("/box/$id")({
@@ -69,7 +70,7 @@ function BoxEdit({ d, token, id }: { d: HouseholdData; token: string; id: string
   const loadDraft = (source: HouseholdData) => {
     const stored = source.boxes.find((b) => b.id === id);
     if (!stored) return;
-    setItems(source.items.filter((i) => i.box_id === id).map((i) => ({ name: i.name, kind: i.kind === "book" ? "book" : "item", author: i.author, needs_review: i.needs_review, category: i.category })));
+    setItems(source.items.filter((i) => i.box_id === id).map((i) => ({ name: i.name, kind: i.kind === "book" ? "book" : "item", author: i.author, needs_review: i.needs_review, category: i.category, for_sale: i.for_sale ?? false })));
     setGroupId(stored.group_id);
     setNote(stored.note ?? "");
     setDecideBy(stored.decide_by ?? "");
@@ -190,6 +191,7 @@ function BoxEdit({ d, token, id }: { d: HouseholdData; token: string; id: string
         <h2 className="font-semibold">Что внутри</h2>
         <ItemsEditor items={items} onChange={setItems} />
       </section>
+      <SaleControls d={d} token={token} boxId={id} disabled={dirty || busy || offline} onChanged={(fresh) => loadDraft(fresh)} />
       <BoxClothes token={token} boxId={id} boxes={d.boxes} />
       <section className="space-y-2">
         <h2 className="font-semibold">Группа</h2>
@@ -230,7 +232,7 @@ function BoxEdit({ d, token, id }: { d: HouseholdData; token: string; id: string
         className="flex w-full items-center justify-center gap-2 py-2 text-sm text-destructive"
         onClick={async () => {
           await deleteBox({ data: { token, id } });
-          await qc.invalidateQueries({ queryKey: ["household", token] });
+          await Promise.all([qc.invalidateQueries({ queryKey: ["household", token] }), qc.invalidateQueries({ queryKey: ["trash", token] })]);
           nav({ to: "/" });
           toast(`Сундук №${box.number} удалён`, {
             duration: 7000,
@@ -238,7 +240,7 @@ function BoxEdit({ d, token, id }: { d: HouseholdData; token: string; id: string
               label: "Вернуть",
               onClick: async () => {
                 await restoreBox({ data: { token, id } });
-                await qc.invalidateQueries({ queryKey: ["household", token] });
+                await Promise.all([qc.invalidateQueries({ queryKey: ["household", token] }), qc.invalidateQueries({ queryKey: ["trash", token] })]);
                 toast.success("Возвращено");
               },
             },

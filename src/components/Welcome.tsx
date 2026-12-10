@@ -6,17 +6,13 @@ import { createHousehold } from "@/lib/store";
 import { setToken } from "@/lib/household";
 import rozitta from "@/assets/rozitta.webp";
 import cabbage from "@/assets/cabbage.webp";
+import { HouseConnect } from "./HouseConnect";
+import { RestoreWelcome } from "./RestoreWelcome";
 import { SwampDecor } from "./SwampDecor";
 
 export function Welcome({ foreignBox = false }: { foreignBox?: boolean }) {
   const [name, setName] = useState("Наш дом");
-  const [link, setLink] = useState("");
   const [busy, setBusy] = useState(false);
-  const join = () => {
-    const m = link.trim().match(/([a-f0-9]{36})/);
-    if (m?.[1]) setToken(m[1]);
-    else toast.error("🐸 Не похоже на ссылку-приглашение. Скопируйте ссылку целиком.");
-  };
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-8 px-6">
       <SwampDecor />
@@ -34,7 +30,7 @@ export function Welcome({ foreignBox = false }: { foreignBox?: boolean }) {
         <div role="alert" className="relative z-[1] space-y-3 rounded-3xl border-2 border-primary bg-card/95 p-5">
           <p className="font-semibold">🐸 Это сундук из другого дома или другого браузера.</p>
           <p className="text-sm text-muted-foreground">Откройте приложение и отсканируйте наклейку кнопкой сканера.</p>
-          <Button className="h-12 w-full" onClick={() => document.getElementById("invite-link")?.focus()}>Войти по ссылке-ключу</Button>
+          <Button className="h-12 w-full" onClick={() => document.getElementById("house-name")?.focus()}>Войти по ссылке-ключу</Button>
         </div>
       )}
       <div className="relative z-[1] space-y-3 rounded-3xl bg-card/90 backdrop-blur p-5 shadow-sm">
@@ -59,14 +55,11 @@ export function Welcome({ foreignBox = false }: { foreignBox?: boolean }) {
           {busy ? "Завожу…" : "Завести"}
         </Button>
       </div>
-      <div className="relative z-[1] space-y-3 rounded-3xl bg-secondary/80 backdrop-blur p-5">
-        <p className="font-semibold">Меня пригласили</p>
-        <p className="text-sm text-muted-foreground">Отсканируйте QR камерой телефона или вставьте ссылку:</p>
-        <Input id="invite-link" placeholder="Ссылка-приглашение" value={link} onChange={(e) => setLink(e.target.value)} className="h-12" />
-        <Button variant="outline" className="h-12 w-full" onClick={join}>
-          Войти по ссылке
-        </Button>
+      <div className="relative z-[1] space-y-3 rounded-3xl bg-secondary/80 p-5">
+        <h2 className="font-semibold">Мой дом уже есть / Меня пригласили</h2>
+        <HouseConnect />
       </div>
+      <div className="relative z-[1] space-y-3 rounded-3xl bg-card/90 p-5"><RestoreWelcome /></div>
     </div>
   );
 }

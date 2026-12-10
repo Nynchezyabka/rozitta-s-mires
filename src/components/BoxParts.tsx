@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import type { HouseholdData } from "@/lib/household";
 import { normTag, suggestTag, tagColor, tagCounts } from "@/lib/tags";
 
-export type EditItem = { name: string; kind: "item" | "book"; author: string | null; needs_review: boolean; category: string | null };
+export type EditItem = { name: string; kind: "item" | "book"; author: string | null; needs_review: boolean; category: string | null; for_sale?: boolean };
 
 const BASE_TAGS = ["Одежда", "Текстиль", "Посуда", "Декор", "Книги", "Документы", "Игрушки", "Инструменты", "Электроника", "Праздник"];
 

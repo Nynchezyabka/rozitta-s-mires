@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BackupRouteImport } from './routes/backup'
+import { Route as DevicesRouteImport } from './routes/devices'
 import { Route as FamilyRouteImport } from './routes/family'
 import { Route as GardenRouteImport } from './routes/garden'
 import { Route as GrimoireRouteImport } from './routes/grimoire'
@@ -18,6 +19,7 @@ import { Route as GroupsRouteImport } from './routes/groups'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as HouseRouteImport } from './routes/house'
 import { Route as NewRouteImport } from './routes/new'
+import { Route as SaleRouteImport } from './routes/sale'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StickersRouteImport } from './routes/stickers'
 import { Route as TagsRouteImport } from './routes/tags'
@@ -36,6 +38,11 @@ const IndexRoute = IndexRouteImport.update({
 const BackupRoute = BackupRouteImport.update({
   id: '/backup',
   path: '/backup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevicesRoute = DevicesRouteImport.update({
+  id: '/devices',
+  path: '/devices',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FamilyRoute = FamilyRouteImport.update({
@@ -71,6 +78,11 @@ const HouseRoute = HouseRouteImport.update({
 const NewRoute = NewRouteImport.update({
   id: '/new',
   path: '/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SaleRoute = SaleRouteImport.update({
+  id: '/sale',
+  path: '/sale',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -122,6 +134,7 @@ const JoinTokenRoute = JoinTokenRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/backup': typeof BackupRoute
+  '/devices': typeof DevicesRoute
   '/family': typeof FamilyRoute
   '/garden': typeof GardenRoute
   '/grimoire': typeof GrimoireRoute
@@ -129,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/help': typeof HelpRoute
   '/house': typeof HouseRouteWithChildren
   '/new': typeof NewRoute
+  '/sale': typeof SaleRoute
   '/settings': typeof SettingsRoute
   '/stickers': typeof StickersRoute
   '/tags': typeof TagsRoute
@@ -142,6 +156,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/backup': typeof BackupRoute
+  '/devices': typeof DevicesRoute
   '/family': typeof FamilyRoute
   '/garden': typeof GardenRoute
   '/grimoire': typeof GrimoireRoute
@@ -149,6 +164,7 @@ export interface FileRoutesByTo {
   '/help': typeof HelpRoute
   '/house': typeof HouseRouteWithChildren
   '/new': typeof NewRoute
+  '/sale': typeof SaleRoute
   '/settings': typeof SettingsRoute
   '/stickers': typeof StickersRoute
   '/tags': typeof TagsRoute
@@ -163,6 +179,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/backup': typeof BackupRoute
+  '/devices': typeof DevicesRoute
   '/family': typeof FamilyRoute
   '/garden': typeof GardenRoute
   '/grimoire': typeof GrimoireRoute
@@ -170,6 +187,7 @@ export interface FileRoutesById {
   '/help': typeof HelpRoute
   '/house': typeof HouseRouteWithChildren
   '/new': typeof NewRoute
+  '/sale': typeof SaleRoute
   '/settings': typeof SettingsRoute
   '/stickers': typeof StickersRoute
   '/tags': typeof TagsRoute
@@ -185,6 +203,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/backup'
+    | '/devices'
     | '/family'
     | '/garden'
     | '/grimoire'
@@ -192,6 +211,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/house'
     | '/new'
+    | '/sale'
     | '/settings'
     | '/stickers'
     | '/tags'
@@ -205,6 +225,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/backup'
+    | '/devices'
     | '/family'
     | '/garden'
     | '/grimoire'
@@ -212,6 +233,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/house'
     | '/new'
+    | '/sale'
     | '/settings'
     | '/stickers'
     | '/tags'
@@ -225,6 +247,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/backup'
+    | '/devices'
     | '/family'
     | '/garden'
     | '/grimoire'
@@ -232,6 +255,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/house'
     | '/new'
+    | '/sale'
     | '/settings'
     | '/stickers'
     | '/tags'
@@ -246,6 +270,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BackupRoute: typeof BackupRoute
+  DevicesRoute: typeof DevicesRoute
   FamilyRoute: typeof FamilyRoute
   GardenRoute: typeof GardenRoute
   GrimoireRoute: typeof GrimoireRoute
@@ -253,6 +278,7 @@ export interface RootRouteChildren {
   HelpRoute: typeof HelpRoute
   HouseRoute: typeof HouseRouteWithChildren
   NewRoute: typeof NewRoute
+  SaleRoute: typeof SaleRoute
   SettingsRoute: typeof SettingsRoute
   StickersRoute: typeof StickersRoute
   TagsRoute: typeof TagsRoute
@@ -277,6 +303,13 @@ declare module '@tanstack/react-router' {
       path: '/backup'
       fullPath: '/backup'
       preLoaderRoute: typeof BackupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/devices': {
+      id: '/devices'
+      path: '/devices'
+      fullPath: '/devices'
+      preLoaderRoute: typeof DevicesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/family': {
@@ -326,6 +359,13 @@ declare module '@tanstack/react-router' {
       path: '/new'
       fullPath: '/new'
       preLoaderRoute: typeof NewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sale': {
+      id: '/sale'
+      path: '/sale'
+      fullPath: '/sale'
+      preLoaderRoute: typeof SaleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -407,6 +447,7 @@ const HouseRouteWithChildren = HouseRoute._addFileChildren(HouseRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BackupRoute: BackupRoute,
+  DevicesRoute: DevicesRoute,
   FamilyRoute: FamilyRoute,
   GardenRoute: GardenRoute,
   GrimoireRoute: GrimoireRoute,
@@ -414,6 +455,7 @@ const rootRouteChildren: RootRouteChildren = {
   HelpRoute: HelpRoute,
   HouseRoute: HouseRouteWithChildren,
   NewRoute: NewRoute,
+  SaleRoute: SaleRoute,
   SettingsRoute: SettingsRoute,
   StickersRoute: StickersRoute,
   TagsRoute: TagsRoute,

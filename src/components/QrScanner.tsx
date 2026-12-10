@@ -28,7 +28,7 @@ export function QrScanner() {
   );
 }
 
-function Camera({ onDone }: { onDone: () => void }) {
+export function Camera({ onDone, onText }: { onDone: () => void; onText?: (text: string) => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const nav = useNavigate();
   const [err, setErr] = useState("");
@@ -62,6 +62,7 @@ function Camera({ onDone }: { onDone: () => void }) {
               text = jsQR!(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height)?.data ?? "";
             }
           }
+          if (text && onText) { onText(text); return; }
           const id = text.match(/\/(?:box|b)\/([0-9a-f-]{36})/i)?.[1];
           if (id) { onDone(); nav({ to: "/box/$id", params: { id } }); return; }
           if (text) toast("Это не наклейка сундука");
@@ -73,6 +74,6 @@ function Camera({ onDone }: { onDone: () => void }) {
       }
     })();
     return () => { stop = true; stream?.getTracks().forEach((t) => t.stop()); };
-  }, [nav, onDone]);
+  }, [nav, onDone, onText]);
   return err ? <p className="text-sm text-destructive">{err}</p> : <video ref={video} muted playsInline className="aspect-square w-full rounded-2xl bg-muted object-cover" />;
 }

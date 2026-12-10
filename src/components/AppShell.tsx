@@ -6,6 +6,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { useHousehold } from "@/lib/household";
+import { SaleCelebration } from "./SaleCelebration";
+import { MonitorSmartphone, Coins } from "lucide-react";
 import { Welcome } from "./Welcome";
 import { HouseSwitcher } from "./HouseSwitcher";
 import rozitta from "@/assets/rozitta.webp";
@@ -93,6 +95,8 @@ function MoreMenu() {
         <DropdownMenuItem asChild><Link to="/grimoire"><BookOpen className="mr-2 h-4 w-4" />Хозяйственная тетрадь</Link></DropdownMenuItem>
         <DropdownMenuSeparator />
         <p className="px-2 pb-1 pt-2 text-[10px] uppercase tracking-wide text-muted-foreground">Семья и сундуки</p>
+        <DropdownMenuItem asChild><Link to="/devices"><MonitorSmartphone className="mr-2 h-4 w-4" />Мои устройства</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild><Link to="/sale"><Coins className="mr-2 h-4 w-4" />На продажу</Link></DropdownMenuItem>
         <DropdownMenuItem asChild><Link to="/family"><Users className="mr-2 h-4 w-4" />Семья и дом</Link></DropdownMenuItem>
         <DropdownMenuItem asChild><Link to="/stickers"><Printer className="mr-2 h-4 w-4" />Наклейки</Link></DropdownMenuItem>
         <DropdownMenuItem asChild><Link to="/trash"><Trash2 className="mr-2 h-4 w-4" />Корзина</Link></DropdownMenuItem>
@@ -115,6 +119,8 @@ const nav = [
 ] as const;
 
 const more = [
+  { to: "/devices", label: "Мои устройства", icon: MonitorSmartphone },
+  { to: "/sale", label: "На продажу", icon: Coins },
   { to: "/garden", label: "Таинственный сад", icon: Sprout },
   { to: "/grimoire", label: "Хозяйственная тетрадь", icon: BookOpen },
   { to: "/family", label: "Семья и дом", icon: Users },
@@ -171,6 +177,7 @@ export function AppShell({ children, garden = false, local }: { children?: (d: N
   if (!token) return <Welcome foreignBox={window.location.pathname.startsWith("/box/")} />;
   return (
     <>
+    <SaleCelebration />
     <SideNav />
     <div className={`mx-auto min-h-screen max-w-2xl pb-28 lg:ml-60 lg:mr-0 lg:max-w-none lg:pb-10 ${garden ? "garden-shell" : ""}`}>
       <header className="sticky top-0 z-10 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 bg-background/90 px-4 py-2 backdrop-blur">
