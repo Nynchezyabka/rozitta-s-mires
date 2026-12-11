@@ -45,7 +45,7 @@ function Tags({ d, token }: { d: HouseholdData; token: string }) {
       for (const id of ids) {
         const b = d.boxes.find((x) => x.id === id);
         if (!b) continue;
-        const items = d.items.filter((i) => i.box_id === id).map((i) => ({ name: i.name, kind: i.kind, author: i.author, needs_review: i.needs_review, category: normTag(i.category) ?? found[i.name] ?? null }));
+        const items = d.items.filter((i) => i.box_id === id).map((i) => ({ name: i.name, kind: i.kind, author: i.author, needs_review: i.needs_review, for_sale: i.for_sale ?? false, category: normTag(i.category) ?? found[i.name] ?? null }));
         await saveBox({ data: { token, id, revision: b.revision, group_id: b.group_id, note: b.note ?? "", decide_by: b.decide_by, kid_size: b.kid_size, kid_season: b.kid_season, location: b.location, photos: b.photo_paths, items } });
       }
       await qc.invalidateQueries({ queryKey: ["household", token] });
@@ -74,7 +74,7 @@ function Tags({ d, token }: { d: HouseholdData; token: string }) {
     const it = d.items.find((i) => i.id === itemId); const b = it && d.boxes.find((x) => x.id === it.box_id);
     if (!it || !b) return;
     try {
-      const items = d.items.filter((i) => i.box_id === b.id).map((i) => ({ name: i.name, kind: i.kind, author: i.author, needs_review: i.needs_review, category: i.id === itemId ? tag : normTag(i.category) }));
+      const items = d.items.filter((i) => i.box_id === b.id).map((i) => ({ name: i.name, kind: i.kind, author: i.author, needs_review: i.needs_review, for_sale: i.for_sale ?? false, category: i.id === itemId ? tag : normTag(i.category) }));
       await saveBox({ data: { token, id: b.id, revision: b.revision, group_id: b.group_id, note: b.note ?? "", decide_by: b.decide_by, kid_size: b.kid_size, kid_season: b.kid_season, location: b.location, photos: b.photo_paths, items } });
       await qc.invalidateQueries({ queryKey: ["household", token] });
       toast.success(`🏷️ ${it.name}: ${tag}`);
