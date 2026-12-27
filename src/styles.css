@@ -179,13 +179,16 @@ h1 { animation: shimmer 6s ease-in-out infinite; }
 .garden-door-shade { position: absolute; inset: 0; background: linear-gradient(to bottom, color-mix(in oklab, var(--background) 80%, transparent), transparent 25%, transparent 60%, color-mix(in oklab, var(--background) 85%, transparent)); }
 .garden-unlock { box-shadow: var(--garden-glow); }
 .garden-scene { position: relative; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; isolation: isolate; }
-.garden-plant { position: absolute; left: var(--plant-x); top: var(--plant-y); width: var(--plant-width); height: auto; aspect-ratio: 1; min-width: 28px; min-height: 28px; padding: 0; border: 0; background: transparent; transform: translate(-50%, -90%); z-index: var(--plant-depth); border-radius: 0; }
+.garden-plant { position: absolute; left: var(--plant-x); top: var(--plant-y); width: var(--plant-width); height: auto; aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0; border: 0; background: transparent; transform: translate(-50%, -100%); z-index: var(--plant-depth); border-radius: 0; }
+.garden-plant::before { content: ""; position: absolute; bottom: -2%; left: 20%; width: 60%; height: 8%; border-radius: 50%; background: var(--garden-surface); opacity: .38; filter: blur(2px); pointer-events: none; }
+.garden-layer-hanging::before, .garden-layer-water::before { display: none; }
+.garden-layer-water { transform: translate(-50%, -70%); }
 .garden-front { position: absolute; pointer-events: none; }
 .garden-room-potager .garden-plant { min-width: 0; min-height: 0; transform: translate(-50%, -100%); }
 .garden-plant:hover, .garden-plant:focus-visible { background: transparent; filter: drop-shadow(0 0 4px var(--primary)); }
 .garden-sprite { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; pointer-events: none; }
-.garden-sprite-1 { transform: translate(-25%, 8%) scale(.8); }
-.garden-sprite-2 { transform: translate(25%, 10%) scale(.75); }
+.garden-sprite-1 { transform: translate(-12%, 4%) scale(.72); }
+.garden-sprite-2 { transform: translate(12%, 5%) scale(.68); }
 .garden-mushroom { filter: drop-shadow(0 0 5px var(--chart-3)); }
 .garden-plant-fresh .garden-sprite { animation: garden-grow 750ms ease-out; }
 @keyframes garden-grow { from { opacity: 0; scale: .3; } to { opacity: 1; scale: 1; } }

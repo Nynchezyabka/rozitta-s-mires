@@ -102,3 +102,11 @@ describe("богатые комнаты и ограниченные посадк
     }
   });
 });
+
+ describe("ландшафтные группы", () => {
+  it("повторная награда не размножает кустарник поверх берега", () => {
+    const dogwood = GARDEN_PLANTS.find(p => p.id === "dogwood")!;
+    expect(visibleGardenCopies("pond", dogwood, 3)).toBe(1);
+    expect(gardenPlantings(48).find(p => p.id === "dogwood")?.earned).toBe(3);
+  });
+});

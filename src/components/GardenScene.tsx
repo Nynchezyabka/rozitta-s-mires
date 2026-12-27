@@ -12,12 +12,12 @@ import strawberry from "@/assets/potager-strawberry.webp";
 import landscape from "@/assets/garden-woodland.webp";
 import lily from "@/assets/pond-lily.webp";
 import lily2 from "@/assets/pond-lily2.webp";
-import kiwi from "@/assets/bloom-kiwi.webp";
-import romanesco from "@/assets/bloom-romanesco.webp";
-import eryngium from "@/assets/bloom-eryngium.webp";
-import veggie from "@/assets/bloom-veggie.webp";
-import chrysanthemum from "@/assets/bloom-chrysanthemum.webp";
-import peony from "@/assets/bloom-peony.webp";
+import kiwi from "@/assets/plant-kiwi.webp";
+import romanesco from "@/assets/plant-romanesco.webp";
+import eryngium from "@/assets/plant-eryngium.webp";
+import veggie from "@/assets/plant-veggie.webp";
+import chrysanthemum from "@/assets/plant-chrysanthemum.webp";
+import peony from "@/assets/plant-peony.webp";
 import mushroom from "@/assets/garden-mushroom.png";
 import fern from "@/assets/garden-fern.png";
 import copperFern from "@/assets/garden-copper-fern.png";
@@ -112,7 +112,7 @@ import front_e from "@/assets/potager-front-e.webp";
 
 const FRONTS = { a: front_a, b: front_b, c: front_c, d: front_d, e: front_e };
 
-const FROGS = [{ x: 52, y: 62 }, { x: 66, y: 66 }, { x: 86, y: 70 }];
+const FROGS = [{ x: 52, y: 62 }, { x: 66, y: 66 }, { x: 54, y: 76 }];
 const LIGHTS = [{ x: 10, y: 19, s: 9 }, { x: 91, y: 25, s: 8 }, { x: 89, y: 60, s: 10 }, { x: 22, y: 18, s: 14 }, { x: 25, y: 30, s: 10 }];
 const SPARKS = Array.from({ length: 14 }, (_, i) => ({ x: (i * 37 + 11) % 96 + 2, y: (i * 53 + 17) % 80 + 10, d: (i % 5) * 0.9 }));
 
@@ -164,7 +164,7 @@ export function GardenScene({ room, count, fresh, night, hop, unlocked, onPass, 
         {plantings.map((plant) => (
           <Button key={plant.id} variant="ghost" aria-label={plant.name} title={plant.name}
             onClick={() => setSelected(plant)}
-            className={`garden-plant ${fresh === plant.id ? "garden-plant-fresh" : ""} ${plant.id === "mushroom" ? "garden-mushroom" : ""} ${plant.id === "gl-lemon" ? "garden-lemon" : ""}`}
+            className={`garden-plant garden-layer-${plant.layer} ${fresh === plant.id ? "garden-plant-fresh" : ""} ${plant.id === "mushroom" ? "garden-mushroom" : ""} ${plant.id === "gl-lemon" ? "garden-lemon" : ""}`}
             style={{ "--plant-x": `${plant.x}%`, "--plant-y": `${plant.y}%`, "--plant-width": `${plant.size}%`, "--plant-depth": plant.depth ?? Math.round(plant.y) } as CSSProperties}>
             {Array.from({ length: visibleGardenCopies(room, plant, plant.copies) }, (_, i) => (
               <img key={i} src={PICS[plant.id]} alt="" width={400} height={400} 
