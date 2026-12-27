@@ -68,13 +68,13 @@ export const isPotagerOpen = (pondSteps: number) => pondSteps >= POTAGER_UNLOCK;
 
 // Coordinates sit on the empty soil of the raised beds in potager.webp.
 export const POTAGER_PLANTS: GardenPlant[] = [
-  { id: "p-romanesco", name: "Романеско", botanical: "Brassica oleracea · Romanesco", habitat: "potager", layer: "perennial", x: 25, y: 44, size: 7.5, depth: 47 },
+  { id: "p-romanesco", name: "Романеско", botanical: "Brassica oleracea · Romanesco", habitat: "potager", layer: "perennial", x: 25, y: 46, size: 7.5, depth: 47 },
   { id: "calendula", name: "Календула", botanical: "Calendula officinalis", habitat: "potager", layer: "groundcover", x: 47, y: 54, size: 7.5, depth: 57 },
   { id: "chard", name: "Мангольд", botanical: "Beta vulgaris · Rainbow", habitat: "potager", layer: "perennial", x: 60, y: 33, size: 8, depth: 35 },
   { id: "herbs", name: "Пряные травы", botanical: "Salvia · Thymus · Rosmarinus", habitat: "potager", layer: "groundcover", x: 81, y: 40, size: 5, depth: 41 },
-  { id: "p-cabbage", name: "Капустная роза", botanical: "Brassica oleracea · декоративная", habitat: "potager", layer: "perennial", x: 34, y: 40, size: 7.5, depth: 47 },
+  { id: "p-cabbage", name: "Капустная роза", botanical: "Brassica oleracea · декоративная", habitat: "potager", layer: "perennial", x: 34, y: 42, size: 7.5, depth: 47 },
   { id: "artichoke", name: "Артишок", botanical: "Cynara scolymus", habitat: "potager", layer: "structure", x: 51, y: 31, size: 9, depth: 35 },
-  { id: "kale", name: "Кейл Неро ди Тоскана", botanical: "Brassica oleracea · Cavolo nero", habitat: "potager", layer: "perennial", x: 16, y: 42, size: 8, depth: 47 },
+  { id: "kale", name: "Кейл Неро ди Тоскана", botanical: "Brassica oleracea · Cavolo nero", habitat: "potager", layer: "perennial", x: 16, y: 44, size: 8, depth: 47 },
   { id: "strawberry", name: "Земляника", botanical: "Fragaria vesca", habitat: "potager", layer: "groundcover", x: 72, y: 69, size: 7, depth: 77 },
   { id: "p-beans", name: "Алая фасоль на ивовом конусе", botanical: "Phaseolus coccineus", habitat: "potager", layer: "structure", x: 91, y: 58, size: 8, depth: 77 },
   { id: "p-chives", name: "Шнитт-лук", botanical: "Allium schoenoprasum", habitat: "potager", layer: "perennial", x: 37, y: 52, size: 6.5, depth: 57 },
@@ -159,7 +159,7 @@ export const ROOM_PLANTS: Record<Room, GardenPlant[]> = {
     p("gr-shell", "Ракушка с каплей родника", "Сокровище · море оставило свой адрес", "grotto", "wonder", 47, 33, 4.5),
     p("gr-button", "Перламутровая пуговка", "Сокровище · от чьего-то важного пальто", "grotto", "wonder", 40, 53, 3),
     p("gr-glass", "Обкатанные стёклышки", "Сокровище · острые углы остались в прошлом", "grotto", "wonder", 65, 72, 4),
-    p("gr-boat", "Кораблик из сосновой коры", "Сокровище · готов к маленькой экспедиции", "grotto", "wonder", 71, 54, 5.5),
+    p("gr-boat", "Кораблик из сосновой коры", "Сокровище · готов к маленькой экспедиции", "grotto", "wonder", 66, 52, 5.5),
     p("gr-letters", "Письма под зелёной ленточкой", "Сокровище · адресат, кажется, мох", "grotto", "wonder", 15, 54, 4.5),
   ],
   physick: [

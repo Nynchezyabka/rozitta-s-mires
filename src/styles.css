@@ -180,6 +180,8 @@ h1 { animation: shimmer 6s ease-in-out infinite; }
 .garden-unlock { box-shadow: var(--garden-glow); }
 .garden-scene { position: relative; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; isolation: isolate; }
 .garden-plant { position: absolute; left: var(--plant-x); top: var(--plant-y); width: var(--plant-width); height: auto; aspect-ratio: 1; min-width: 28px; min-height: 28px; padding: 0; border: 0; background: transparent; transform: translate(-50%, -90%); z-index: var(--plant-depth); border-radius: 0; }
+.garden-front { position: absolute; pointer-events: none; }
+.garden-room-potager .garden-plant { min-width: 0; min-height: 0; transform: translate(-50%, -100%); }
 .garden-plant:hover, .garden-plant:focus-visible { background: transparent; filter: drop-shadow(0 0 4px var(--primary)); }
 .garden-sprite { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; pointer-events: none; }
 .garden-sprite-1 { transform: translate(-25%, 8%) scale(.8); }
@@ -202,6 +204,7 @@ h1 { animation: shimmer 6s ease-in-out infinite; }
 @keyframes garden-hop { 0% { transform: translate(-50%, -80%); } 40% { transform: translate(-50%, -190%) rotate(-8deg); } 100% { transform: translate(-50%, -80%); } }
 .garden-scene > img:first-child { transition: filter 800ms ease; }
 .garden-night > img:first-child { filter: brightness(.62) saturate(.9) hue-rotate(-12deg); }
+.garden-night .garden-front { filter: brightness(.62) saturate(.9) hue-rotate(-12deg); }
 .garden-night .garden-plant, .garden-night .garden-frog img { filter: brightness(.6) saturate(.85) hue-rotate(-12deg); }
 .garden-light { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; z-index: 96; mix-blend-mode: screen; background: radial-gradient(circle, var(--garden-gold) 0 8%, color-mix(in oklab, var(--garden-gold) 45%, transparent) 22%, transparent 68%); animation: garden-lamp 3.2s ease-in-out infinite alternate; }
 @keyframes garden-lamp { from { opacity: .7; } to { opacity: 1; } }

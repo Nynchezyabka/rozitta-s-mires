@@ -70,3 +70,35 @@ describe("новые комнаты сада", () => {
     expect(ROOM_PLANTS.moor.every((p) => p.habitat === "moor")).toBe(true);
   });
 });
+
+
+import { POTAGER_BEDS, visibleGardenCopies, ROOM_UNLOCK } from "./garden";
+describe("богатые комнаты и ограниченные посадки", () => {
+  it("в каждой комнате не меньше 16 находок", () => {
+    for (const room of ROOM_ORDER) {
+      expect(ROOM_PLANTS[room].length).toBeGreaterThanOrEqual(16);
+      expect(new Set(ROOM_PLANTS[room].map(p => p.id)).size).toBe(ROOM_PLANTS[room].length);
+    }
+  });
+  it("посадки потаже остаются позади своего бортика и не множат сдвинутые копии", () => {
+    for (const plant of ROOM_PLANTS.potager) {
+      expect(Object.values(POTAGER_BEDS).some(b => b.depth === (plant.depth ?? 0) + 1)).toBe(true);
+      expect(visibleGardenCopies("potager", plant, 3)).toBe(1);
+    }
+  });
+  it("водные растения не разъезжаются от повторных наград", () => {
+    const lily = GARDEN_PLANTS.find(p => p.id === "lily")!;
+    expect(visibleGardenCopies("pond", lily, 3)).toBe(1);
+  });
+  it("все тропинки остаются закрыты до 16 шагов предыдущей комнаты", () => {
+    const steps = { pond: 0, potager: 0, glasshouse: 0, grotto: 0, physick: 0, moor: 0 };
+    for (let i = 1; i < ROOM_ORDER.length; i++) {
+      const prev = ROOM_ORDER[i - 1]!;
+      const room = ROOM_ORDER[i]!;
+      steps[prev] = ROOM_UNLOCK - 1;
+      expect(isRoomOpen(room, steps)).toBe(false);
+      steps[prev] = ROOM_UNLOCK;
+      expect(isRoomOpen(room, steps)).toBe(true);
+    }
+  });
+});

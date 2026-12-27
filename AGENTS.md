@@ -59,3 +59,5 @@ use the editor.
 - Offline worker options: scripts/offline-worker.mjs, shared by vite-plugin-pwa and static-finish; one guarded pwa.ts registrar, no worker in dev, iframe or preview. Why: identical caching, previews never trapped.
 - App images are imported `src/assets` files, never `.asset.json` pointers. Why: GitHub builds have no Lovable storage.
 - Photo capture needs two separate file inputs: one with `capture="environment"` for the device camera, one without it for the gallery. Why: a plain `image/*` input opens the Android photo picker with no camera at all.
+
+- Garden composition rules: see src/components/AGENTS.md.
