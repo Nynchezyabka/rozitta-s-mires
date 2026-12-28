@@ -15,6 +15,8 @@ import gardenKey from "@/assets/garden-key.webp";
 import { SwampDecor } from "./SwampDecor";
 import { QrScanner } from "./QrScanner";
 import { APP_VERSION, initUpdates } from "@/lib/updates";
+import { CHANGELOG } from "@/lib/changelog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useOffline } from "@/lib/use-offline";
 
 function SessionTimer() {
@@ -83,7 +85,7 @@ function SessionTimer() {
   );
 }
 
-function MoreMenu() {
+function MoreMenu({ onUpdates }: { onUpdates: () => void }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -105,7 +107,7 @@ function MoreMenu() {
         <DropdownMenuItem asChild><Link to="/backup"><Save className="mr-2 h-4 w-4" />Копия и обновления</Link></DropdownMenuItem>
         <DropdownMenuItem asChild><Link to="/help"><HelpCircle className="mr-2 h-4 w-4" />Справка</Link></DropdownMenuItem>
         <DropdownMenuItem asChild><Link to="/settings"><Settings className="mr-2 h-4 w-4" />Настройки</Link></DropdownMenuItem>
-        <p className="px-2 pb-1 pt-2 text-right text-[10px] text-muted-foreground">версия {APP_VERSION}</p>
+        <DropdownMenuItem onSelect={onUpdates}><BookOpen className="mr-2 h-4 w-4" />Что нового · {APP_VERSION}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -146,7 +148,7 @@ function BackButton() {
   );
 }
 
-function SideNav() {
+function SideNav({ onUpdates }: { onUpdates: () => void }) {
   const link = "flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-muted-foreground hover:bg-secondary";
   const active = { className: "bg-secondary text-primary font-semibold" };
   return (
@@ -162,12 +164,13 @@ function SideNav() {
       {more.map(({ to, label, icon: Icon }) => (
         <Link key={to} to={to} className={link} activeProps={active}><Icon className="h-4 w-4" />{label}</Link>
       ))}
-      <p className="mt-auto pt-4 text-[10px] text-muted-foreground">версия {APP_VERSION}</p>
+      <button onClick={onUpdates} className="mt-auto rounded-xl px-3 py-3 text-left text-sm text-primary hover:bg-secondary">Что нового · {APP_VERSION}</button>
     </aside>
   );
 }
 
 export function AppShell({ children, garden = false, local }: { children?: (d: NonNullable<ReturnType<typeof useHousehold>["data"]>, token: string) => ReactNode; garden?: boolean; /** Page that needs no house data: always shown, even offline or before a house exists. */ local?: ReactNode }) {
+  const [updatesOpen, setUpdatesOpen] = useState(false);
   const { token, data, isLoading, error } = useHousehold();
   const { offline, savedAt } = useOffline(token ?? "");
   const boxes = data?.boxes.length;
@@ -178,7 +181,25 @@ export function AppShell({ children, garden = false, local }: { children?: (d: N
   return (
     <>
     <SaleCelebration />
-    <SideNav />
+    <Dialog open={updatesOpen} onOpenChange={setUpdatesOpen}>
+      <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-2xl border-2 border-primary/60 bg-card">
+        <DialogHeader>
+          <DialogTitle className="text-primary">Что нового</DialogTitle>
+          <DialogDescription>Версия {APP_VERSION}. Возможности и исправления — без садовых секретов.</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-5 text-sm">
+          {CHANGELOG.map((release) => (
+            <section key={release.version} className="space-y-2">
+              <h3 className="font-semibold text-primary">{release.version} · {release.title}</h3>
+              <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+                {release.notes.map((note) => <li key={note}>{note}</li>)}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </DialogContent>
+    </Dialog>
+    <SideNav onUpdates={() => setUpdatesOpen(true)} />
     <div className={`mx-auto min-h-screen max-w-2xl pb-28 lg:ml-60 lg:mr-0 lg:max-w-none lg:pb-10 ${garden ? "garden-shell" : ""}`}>
       <header className="sticky top-0 z-10 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 bg-background/90 px-4 py-2 backdrop-blur">
         <div className="flex min-w-0 items-center gap-2">
@@ -191,7 +212,7 @@ export function AppShell({ children, garden = false, local }: { children?: (d: N
         <div className="flex items-center gap-2">
           <QrScanner />
           <SessionTimer />
-          <span className="lg:hidden"><MoreMenu /></span>
+          <span className="lg:hidden"><MoreMenu onUpdates={() => setUpdatesOpen(true)} /></span>
         </div>
       </header>
       <main className={`relative z-[1] mx-auto px-4 ${garden ? "max-w-2xl" : "lg:max-w-6xl lg:px-8"}`}>
