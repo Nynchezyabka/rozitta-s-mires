@@ -110,3 +110,29 @@ describe("богатые комнаты и ограниченные посадк
     expect(gardenPlantings(48).find(p => p.id === "dogwood")?.earned).toBe(3);
   });
 });
+
+
+import { gardenDriftInstances } from "./garden";
+describe("волны Пустоши и моховые ковры", () => {
+  it("растит куртины злаков за повторные награды: одна, три, пять", () => {
+    const grass = ROOM_PLANTS.moor.find(p => p.id === "mo-molinia")!;
+    expect([1, 2, 3, 20].map(n => gardenDriftInstances("moor", grass, n).length)).toEqual([1, 3, 5, 5]);
+    expect(new Set(gardenDriftInstances("moor", grass, 3).map(p => `${p.x},${p.y}`)).size).toBe(5);
+  });
+  it("мхи и цветущая мшанка разрастаются, не заменяя старые награды", () => {
+    expect(ROOM_PLANTS.grotto.slice(-3).map(p => p.id)).toEqual(["gr-sagina", "gr-leucobryum", "gr-sphagnum"]);
+    for (const id of ["gr-sagina", "gr-leucobryum", "gr-sphagnum", "gr-marchantia"]) {
+      const moss = ROOM_PLANTS.grotto.find(p => p.id === id)!;
+      expect(gardenDriftInstances("grotto", moss, 3)).toHaveLength(5);
+    }
+    expect(roomPlantings("grotto", 16).map(p => p.id)).not.toContain("gr-sagina");
+    expect(roomPlantings("grotto", 17).map(p => p.id)).toContain("gr-sagina");
+  });
+  it("сокровища и кустарники остаются единственными", () => {
+    for (const room of ["grotto", "moor"] as const) {
+      for (const plant of ROOM_PLANTS[room].filter(p => p.layer === "wonder" || p.id === "mo-juniper" || p.id === "gr-viburnum")) {
+        expect(gardenDriftInstances(room, plant, 10)).toHaveLength(1);
+      }
+    }
+  });
+});

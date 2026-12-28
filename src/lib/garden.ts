@@ -5,6 +5,7 @@ export type Habitat = "pond" | "woodland" | "edge" | "meadow" | "potager" | "gla
 export type PotagerId = "p-romanesco" | "p-cabbage" | "chard" | "artichoke" | "kale" | "herbs" | "calendula" | "strawberry"
   | "p-beans" | "p-chives" | "p-nasturtium" | "p-borage" | "p-beet" | "p-lettuce" | "p-pumpkin" | "p-basil";
 export type NewRoomPlantId =
+  | "gr-sagina" | "gr-leucobryum" | "gr-sphagnum"
   | "gl-lemon" | "gl-asparagus" | "gl-asparagus2" | "gl-succulents" | "gl-gull" | "gl-compass" | "gl-toadtear" | "gl-feather"
   | "gl-leucadendron" | "gl-chrysanthemum" | "gl-ficus"
   | "gr-viburnum" | "gr-adiantum" | "gr-asarum" | "gr-hellebore" | "gr-cyclamen"
@@ -161,6 +162,9 @@ export const ROOM_PLANTS: Record<Room, GardenPlant[]> = {
     p("gr-glass", "Обкатанные стёклышки", "Сокровище · острые углы остались в прошлом", "grotto", "wonder", 67, 73, 3),
     p("gr-boat", "Кораблик из сосновой коры", "Сокровище · готов к маленькой экспедиции", "grotto", "wonder", 66, 52, 4),
     p("gr-letters", "Письма под зелёной ленточкой", "Сокровище · адресат, кажется, мох", "grotto", "wonder", 15, 60, 3),
+    p("gr-sagina", "Мшанка с белыми звёздочками", "Sagina subulata · цветущий почвопокровник, не мох", "grotto", "groundcover", 47, 91, 13),
+    p("gr-leucobryum", "Сизые подушки мха", "Leucobryum glaucum", "grotto", "groundcover", 42, 41, 10),
+    p("gr-sphagnum", "Сфагнум у родника", "Sphagnum", "grotto", "groundcover", 57, 74, 11),
   ],
   physick: [
     p("ph-digitalis", "Наперстянка пурпурная", "Digitalis purpurea", "physick", "structure", 58, 54, 9),
@@ -234,4 +238,34 @@ export const POTAGER_BEDS = {
 /** Crowded beds and shelves gain rewards, not unbounded sprite offsets. */
 export function visibleGardenCopies(room: Room, plant: GardenPlant, copies: number): number {
   return room === "pond" && plant.layer !== "water" && plant.layer !== "structure" ? Math.min(3, copies) : 1;
+}
+
+
+/** Authored soil/rock anchors: growth fills drifts, never a path or the spring. */
+const DRIFT_ANCHORS: Partial<Record<GardenPlant["id"], [number, number][]>> = {
+  "mo-deschampsia": [[65, 68], [77, 72], [56, 73], [87, 77], [68, 83]],
+  "mo-molinia": [[50, 62], [60, 65], [74, 66], [48, 77], [81, 83]],
+  "mo-sanguisorba": [[46, 68], [67, 73], [57, 80], [74, 79], [91, 85]],
+  "mo-eryngium": [[54, 73], [71, 71], [80, 80], [49, 85], [63, 88]],
+  "mo-eriophorum": [[45, 62], [56, 65], [63, 70], [43, 73], [77, 76]],
+  "mo-anemone": [[62, 59], [72, 61], [82, 67], [58, 68], [88, 73]],
+  "mo-sedge": [[52, 85], [62, 81], [73, 87], [85, 91], [58, 95]],
+  "mo-heather": [[71, 89], [84, 86], [94, 82], [60, 91], [77, 96]],
+  "mo-bilberry": [[58, 77], [69, 76], [76, 82], [89, 79], [53, 89]],
+  "mo-cranberry": [[82, 89], [91, 88], [70, 93], [63, 94], [92, 96]],
+  "mo-crowberry": [[92, 93], [83, 96], [96, 89], [75, 90], [66, 97]],
+  "gr-sagina": [[47, 91], [36, 76], [47, 66], [25, 44], [24, 30]],
+  "gr-leucobryum": [[42, 41], [12, 47], [82, 79], [52, 48], [86, 47]],
+  "gr-sphagnum": [[57, 74], [78, 58], [85, 82], [46, 49], [91, 89]],
+  "gr-marchantia": [[77, 45], [49, 47], [72, 73], [14, 40], [83, 51]],
+};
+
+export function gardenDriftInstances(room: Room, plant: GardenPlant, earned: number) {
+  const anchors = (room === "moor" || room === "grotto") ? DRIFT_ANCHORS[plant.id] : undefined;
+  const count = earned <= 1 ? 1 : earned === 2 ? 3 : 5;
+  if (!anchors) return [{ ...plant, driftIndex: 0 }];
+  return anchors.slice(0, count).map(([x, y], driftIndex) => ({
+    ...plant, x, y, driftIndex,
+    size: plant.size * Math.max(.6, Math.min(1.2, y / plant.y)),
+  }));
 }

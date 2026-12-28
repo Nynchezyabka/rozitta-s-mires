@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import { DoorOpen } from "lucide-react";
-import { POTAGER_BEDS, visibleGardenCopies, roomPlantings, HABITATS, LAYERS, ROOM_EMPTY, ROOM_NAMES, ROOM_ORDER, type GardenPlant, type Room } from "@/lib/garden";
+import { POTAGER_BEDS, gardenDriftInstances, visibleGardenCopies, roomPlantings, HABITATS, LAYERS, ROOM_EMPTY, ROOM_NAMES, ROOM_ORDER, type GardenPlant, type Room } from "@/lib/garden";
 import potagerBg from "@/assets/potager.webp";
 import chard from "@/assets/potager-chard.webp";
 import artichoke from "@/assets/potager-artichoke.webp";
@@ -81,6 +81,9 @@ import gr_shell from "@/assets/gr-shell.webp";
 import gr_button from "@/assets/gr-button.webp";
 import gr_glass from "@/assets/gr-glass.webp";
 import gr_boat from "@/assets/gr-boat.webp";
+import gr_sagina from "@/assets/gr-sagina.webp";
+import gr_leucobryum from "@/assets/gr-leucobryum.webp";
+import gr_sphagnum from "@/assets/gr-sphagnum.webp";
 import gr_letters from "@/assets/gr-letters.webp";
 import ph_lavender from "@/assets/ph-lavender.webp";
 import ph_melissa from "@/assets/ph-melissa.webp";
@@ -125,6 +128,7 @@ const GARLAND = [
 ];
 
 export const PICS: Record<GardenPlant["id"], string> = {
+  "gr-sagina": gr_sagina, "gr-leucobryum": gr_leucobryum, "gr-sphagnum": gr_sphagnum,
   "p-romanesco": romanesco, "p-cabbage": veggie, chard, artichoke, kale, herbs, calendula, strawberry,
   "p-beans": p_beans, "p-chives": p_chives, "p-nasturtium": p_nasturtium, "p-borage": p_borage, "p-beet": p_beet, "p-lettuce": p_lettuce, "p-pumpkin": p_pumpkin, "p-basil": p_basil, "gl-pelargonium": gl_pelargonium, "gl-wateringcan": gl_wateringcan, "gl-hyacinth": gl_hyacinth, "gl-hoya": gl_hoya, "gl-mister": gl_mister, "gr-asplenium": gr_asplenium, "gr-polystichum": gr_polystichum, "gr-matteuccia": gr_matteuccia, "gr-marchantia": gr_marchantia, "gr-saxifraga": gr_saxifraga, "gr-tiarella": gr_tiarella, "gr-shell": gr_shell, "gr-button": gr_button, "gr-glass": gr_glass, "gr-boat": gr_boat, "gr-letters": gr_letters, "ph-lavender": ph_lavender, "ph-melissa": ph_melissa, "ph-chamomile": ph_chamomile, "ph-yarrow": ph_yarrow, "ph-hypericum": ph_hypericum, "ph-echinacea": ph_echinacea, "ph-valerian": ph_valerian, "ph-nepeta": ph_nepeta, "ph-bottle": ph_bottle, "ph-scales": ph_scales, "ph-pouch": ph_pouch, "mo-eriophorum": mo_eriophorum, "mo-bilberry": mo_bilberry, "mo-cranberry": mo_cranberry, "mo-juniper": mo_juniper, "mo-molinia": mo_molinia, "mo-sedge": mo_sedge, "mo-crowberry": mo_crowberry, "mo-lichen": mo_lichen, "mo-hagstone": mo_hagstone, "mo-bell": mo_bell, "mo-cairn": mo_cairn,
   lily, lily2, kiwi, romanesco, eryngium, veggie, chrysanthemum, peony,
@@ -161,17 +165,17 @@ export function GardenScene({ room, count, fresh, night, hop, unlocked, onPass, 
           aria-label={`Пройти: ${ROOM_NAMES[next]}${unlocked ? "" : " — тропинка пока заросла"}`}
           title={unlocked ? ROOM_NAMES[next] : "Тропинка пока заросла"} />}
         {prev && onBack && <Button variant="ghost" size="icon" onClick={onBack} className={`garden-back ${room === "potager" ? "garden-back-gate" : ""}`} aria-label={`Вернуться: ${ROOM_NAMES[prev]}`} title={`Вернуться: ${ROOM_NAMES[prev]}`}><DoorOpen /></Button>}
-        {plantings.map((plant) => (
-          <Button key={plant.id} variant="ghost" aria-label={plant.name} title={plant.name}
+        {plantings.flatMap((planting) => gardenDriftInstances(room, planting, planting.earned).map((plant) => (
+          <Button key={`${plant.id}-${plant.driftIndex}`} variant="ghost" aria-label={plant.driftIndex ? `${plant.name} · куртина ${plant.driftIndex + 1}` : plant.name} title={plant.name}
             onClick={() => setSelected(plant)}
             className={`garden-plant garden-layer-${plant.layer} ${fresh === plant.id ? "garden-plant-fresh" : ""} ${plant.id === "mushroom" ? "garden-mushroom" : ""} ${plant.id === "gl-lemon" ? "garden-lemon" : ""}`}
             style={{ "--plant-x": `${plant.x}%`, "--plant-y": `${plant.y}%`, "--plant-width": `${plant.size}%`, "--plant-depth": plant.depth ?? Math.round(plant.y) } as CSSProperties}>
-            {Array.from({ length: visibleGardenCopies(room, plant, plant.copies) }, (_, i) => (
+            {Array.from({ length: visibleGardenCopies(room, plant, planting.copies) }, (_, i) => (
               <img key={i} src={PICS[plant.id]} alt="" width={400} height={400} 
                 className={`pixel garden-sprite garden-sprite-${i}`} />
             ))}
           </Button>
-        ))}
+        )))}
         {room === "potager" && (Object.keys(POTAGER_BEDS) as (keyof typeof POTAGER_BEDS)[]).map((id) => {
           const bed = POTAGER_BEDS[id];
           return <img key={id} src={FRONTS[id]} alt="" aria-hidden className="pixel garden-front"
