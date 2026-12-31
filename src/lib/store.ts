@@ -99,7 +99,10 @@ export async function deleteGroup({ data }: { data: Tok & { id: string } }) {
   return { ok: true };
 }
 
-export const MAX_PHOTOS = 5;
+/** Keep in step with the LIMIT in k_save_box (drizzle migration and both installation SQL files). */
+export const MAX_PHOTOS = 10;
+/** Databases that have not run the update keep only this many photos. */
+const OLD_PHOTO_CAP = 5;
 
 async function uploadPhoto(token: string, dataUrl: string, existingPath?: string) {
   assertOnline();
@@ -168,6 +171,11 @@ export async function syncBoxPhotos(token: string, progress?: (message: string) 
       await rpc("k_save_box_checked", { _token: token, _revision: requireRevision(box.id, false, box.revision),
         _box: { ...box, photo_paths: batch.paths.map((p) => batch.uploaded[p] ?? p) },
         _items: fresh.items.filter((i) => i.box_id === box.id) });
+      if (batch.paths.length > OLD_PHOTO_CAP) {
+        // An outdated database silently cuts the list: keep the local copies and say what to do.
+        const stored = (await rpc<{ boxes: { id: string; photo_paths?: string[] }[] }>("k_get", { _token: token })).boxes.find((b) => b.id === box.id);
+        if ((stored?.photo_paths?.length ?? 0) < batch.paths.length) throw new Error(`База дома хранит только ${OLD_PHOTO_CAP} фото на сундук. Выполните в ней файл supabase-update.sql — остальные снимки пока остаются на этом устройстве.`);
+      }
       const latest = await getPhotos(token, batch.boxId);
       if (JSON.stringify(latest?.paths) === JSON.stringify(batch.paths)) await removePhotos(token, batch.boxId);
     }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inRoom, roomByKey, roomForLocation, ROOMS } from "./rooms";
+import { inRoom, roomByKey, roomForLocation, roomNotes, ROOMS } from "./rooms";
 
 function room(key: string) {
   const value = roomByKey(key);
@@ -59,4 +59,17 @@ t2("everyday room names map to their rooms", () => {
   e2(rfl("Веранда, самовар")?.key).toBe("verandah");
   e2(rfl("Зал, комод", { living: "Зал" })?.key).toBe("living");
   e2(rfl("Моя берлога, шкаф", { living: "Моя берлога" })?.key).toBe("living");
+});
+
+describe("вещи без сундука", () => {
+  it("у каждой комнаты свой список, без общих ключей", () => {
+    const keys = ROOMS.map((r) => roomNotes(r).key);
+    expect(keys.every(Boolean)).toBe(true);
+    expect(new Set(keys).size).toBe(ROOMS.length);
+  });
+  it("прежние быстрые списки остаются в своих комнатах", () => {
+    expect(roomNotes(room("kitchen")).key).toBe("fridge");
+    expect(roomNotes(room("other")).key).toBe("home");
+    expect(roomNotes(room("music")).key).toBe("music");
+  });
 });

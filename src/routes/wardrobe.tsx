@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Camera, Loader2, Plus, Trash2 } from "lucide-react";
+import { Camera, ImagePlus, Loader2, PencilLine, Plus, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -80,12 +80,29 @@ function Wardrobe({ d, token }: { d: HouseholdData; token: string }) {
   const shown = clothes.filter((c) => (!owner || c.owner === owner) && (!status || c.status === status) && (!season || c.season === season || c.season === "all") && (!layer || c.layer === layer) && (!color || c.color === color) && (!cat || c.category === cat) && (!text.trim() || matchesAll(`${c.name} ${c.color} ${c.category} ${c.location}`, normSearch(text))) && sizeMatches(c.size, size));
 
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [recognize, setRecognize] = useState(false);
+  const shotRef = useRef<HTMLInputElement>(null);
+  const pickRef = useRef<HTMLInputElement>(null);
+  /** A photo taken right from the list opens the new-garment form with the picture already in it. */
+  const startWithPhoto = async (file?: File) => {
+    if (!file) return;
+    try { const img = await compressImage(file, 1024); setRecognize(true); setDraft({ ...blank(), photo: img, photo_url: img }); }
+    catch { toast.error("Не получилось открыть фото. Попробуйте другой снимок."); }
+  };
+  const openDraft = (next: Draft) => { setRecognize(false); setDraft(next); };
+  const addButtons = (
+    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+      <Button type="button" className="h-12 justify-start gap-2 text-base" onClick={() => shotRef.current?.click()}><Camera />Снять вещь</Button>
+      <Button type="button" variant="outline" className="h-12 justify-start gap-2 border-2 border-border bg-card text-base text-foreground" onClick={() => pickRef.current?.click()}><ImagePlus />Фото из галереи</Button>
+      <Button type="button" variant="outline" className="h-12 justify-start gap-2 border-2 border-border bg-card text-base text-foreground" onClick={() => openDraft(blank())}><PencilLine />Вписать вручную</Button>
+    </div>
+  );
   const { item } = Route.useSearch();
   const handled = useRef<string | null>(null);
   useEffect(() => {
     if (!item || handled.current === item || !q.data) return;
     const c = q.data.find((c) => c.id === item);
-    if (c) { setDraft({ ...c, photo: null }); handled.current = item; }
+    if (c) { setRecognize(false); setDraft({ ...c, photo: null }); handled.current = item; }
   }, [item, q.data]);
   const [outfit, setOutfit] = useState<Cloth[] | null>(null);
   const refresh = () => qc.invalidateQueries({ queryKey: ["clothes", token] });
@@ -110,6 +127,9 @@ function Wardrobe({ d, token }: { d: HouseholdData; token: string }) {
         <Button variant="ghost" type="button" onClick={addPerson} className="h-auto shrink-0 rounded-full border-2 border-dashed border-border px-3 py-1 text-sm">+ Кто-то ещё</Button>
       </div>
       {tab === "looks" ? oq.isPending ? <p>Открываю образы…</p> : oq.isError ? <p className="text-destructive">Не удалось открыть образы. <Button variant="link" onClick={() => void oq.refetch()}>Повторить</Button></p> : <Looks outfits={outfits} clothes={clothes} owner={owner} onOpen={setLook} /> : <>
+      <input ref={shotRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void startWithPhoto(e.target.files?.[0]); e.target.value = ""; }} />
+      <input ref={pickRef} type="file" accept="image/*" hidden onChange={(e) => { void startWithPhoto(e.target.files?.[0]); e.target.value = ""; }} />
+      {clothes.length > 0 && addButtons}
       <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Найти: чёрные брюки, пижама…" />
       <Chips list={STATUSES} value={status} onChange={setStatus} all="Любой статус" />
       <Chips list={SEASONS} value={season} onChange={setSeason} all="Любой сезон" />
@@ -121,13 +141,16 @@ function Wardrobe({ d, token }: { d: HouseholdData; token: string }) {
       {colors.length > 0 && <select aria-label="Фильтр по цвету" value={color} onChange={(e) => setColor(e.target.value)} className="h-10 max-w-xs rounded-md border-2 border-border bg-card px-2 text-sm"><option value="">Любой цвет</option>{colors.map((x) => <option key={x} value={x}>{x}</option>)}</select>}
       <Input value={size} onChange={(e) => setSize(e.target.value)} placeholder="Размер или рост, например 86" className="max-w-xs" />
 
-      {q.isError ? <p className="text-sm text-destructive">Не удалось открыть гардероб. <Button variant="link" onClick={() => void q.refetch()}>Повторить</Button></p> : q.isLoading ? <p className="text-sm text-muted-foreground">Розитта открывает шкаф…</p> : shown.length === 0 ? (
-        <p className="rounded-lg border-2 border-dashed border-border p-6 text-center text-sm text-muted-foreground">{clothes.length ? "Под эти фильтры ничего нет." : "Шкаф пока пуст. Сфотографируйте первую вещь."}</p>
+      {q.isError ? <p className="text-sm text-destructive">Не удалось открыть гардероб. <Button variant="link" onClick={() => void q.refetch()}>Повторить</Button></p> : q.isLoading ? <p className="rounded-lg bg-card p-4 text-base text-foreground">Розитта открывает шкаф…</p> : shown.length === 0 ? (
+        <div className="space-y-3 rounded-lg border-2 border-dashed border-primary/60 bg-card p-4 text-base text-foreground">
+          <p className="text-center">{clothes.length ? "Под эти фильтры ничего нет." : "Шкаф пока пуст. Сфотографируйте первую вещь 🐸"}</p>
+          {!clothes.length && addButtons}
+        </div>
       ) : (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {shown.map((c) => (
             <article key={c.id} className="overflow-hidden rounded-lg border-2 border-border bg-card">
-            <Button variant="ghost" type="button" onClick={() => setDraft({ ...c, photo: null })} className="block h-auto w-full whitespace-normal p-0 text-left">
+            <Button variant="ghost" type="button" onClick={() => openDraft({ ...c, photo: null })} className="block h-auto w-full whitespace-normal p-0 text-left">
               <div className="aspect-square bg-muted">{c.photo_url ? <img src={c.photo_url} alt={c.name} className="h-full w-full object-cover" loading="lazy" /> : <div className="grid h-full place-items-center text-4xl">{LAYERS.find((l) => l.id === c.layer)?.icon}</div>}</div>
               <div className="space-y-0.5 p-2">
                 <p className="line-clamp-2 text-sm font-medium">{c.name || "Без названия"}</p>
@@ -143,9 +166,9 @@ function Wardrobe({ d, token }: { d: HouseholdData; token: string }) {
       )}
       </>}
 
-      <Button className="fixed bottom-24 right-6 z-40 h-14 rounded-full px-5 shadow-lg lg:bottom-6" onClick={() => tab === "looks" ? setLook({ name: "", owner, cloth_ids: [] }) : setDraft(blank())}><Plus className="mr-1" />{tab === "looks" ? "Образ" : "Вещь"}</Button>
+      <Button className="fixed bottom-24 right-6 z-40 h-14 rounded-full px-5 shadow-lg lg:bottom-6" onClick={() => tab === "looks" ? setLook({ name: "", owner, cloth_ids: [] }) : openDraft(blank())}><Plus className="mr-1" />{tab === "looks" ? "Образ" : "Вещь"}</Button>
 
-      {draft && <ClothDialog draft={draft} people={people} cats={cats} places={places} looks={outfits.filter((o) => draft.id && o.cloth_ids.includes(draft.id)).map((o) => o.name || "Без названия")} d={d} token={token} onClose={() => setDraft(null)} onSaved={refresh} />}
+      {draft && <ClothDialog draft={draft} recognize={recognize} people={people} cats={cats} places={places} looks={outfits.filter((o) => draft.id && o.cloth_ids.includes(draft.id)).map((o) => o.name || "Без названия")} d={d} token={token} onClose={() => setDraft(null)} onSaved={refresh} />}
       {look && <LookDialog look={look} clothes={clothes} people={people} token={token} onClose={() => setLook(null)} onSaved={refreshLooks} />}
       <Dialog open={!!outfit} onOpenChange={(o) => !o && setOutfit(null)}>
         <DialogContent>
@@ -165,15 +188,25 @@ function Wardrobe({ d, token }: { d: HouseholdData; token: string }) {
   );
 }
 
-function ClothDialog({ draft, people, cats, places, looks, d, token, onClose, onSaved }: { draft: Draft; people: string[]; cats: string[]; places: string[]; looks: string[]; d: HouseholdData; token: string; onClose: () => void; onSaved: () => void }) {
+function ClothDialog({ draft, recognize, people, cats, places, looks, d, token, onClose, onSaved }: { draft: Draft; recognize: boolean; people: string[]; cats: string[]; places: string[]; looks: string[]; d: HouseholdData; token: string; onClose: () => void; onSaved: () => void }) {
   const [f, setF] = useState(draft);
   const [busy, setBusy] = useState<"" | "ai" | "save">("");
   const file = useRef<HTMLInputElement>(null);
+  const gallery = useRef<HTMLInputElement>(null);
+  const started = useRef(false);
+  useEffect(() => {
+    if (!recognize || started.current || !draft.photo) return;
+    started.current = true;
+    void describe(draft.photo);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const set = (p: Partial<Draft>) => setF((x) => ({ ...x, ...p }));
 
   async function onPhoto(fl: File) {
     const img = await compressImage(fl, 1024);
     set({ photo: img, photo_url: img });
+    await describe(img);
+  }
+  async function describe(img: string) {
     if (!isAiConfigured() || f.id) return;
     setBusy("ai");
     try {
@@ -201,8 +234,10 @@ function ClothDialog({ draft, people, cats, places, looks, d, token, onClose, on
         <DialogHeader><DialogTitle>{f.id ? "Вещь" : "Новая вещь"}</DialogTitle></DialogHeader>
         <input ref={file} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { const x = e.target.files?.[0]; if (x) void onPhoto(x); e.target.value = ""; }} />
         <Button variant="ghost" type="button" onClick={() => file.current?.click()} className="relative grid h-auto p-0 aspect-[4/3] w-full place-items-center overflow-hidden rounded-lg border-2 border-dashed border-border bg-muted">
-          {f.photo_url ? <img src={f.photo_url} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <span className="flex items-center gap-2 text-sm"><Camera />Сфотографировать</span>}
+          {f.photo_url ? <img src={f.photo_url} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <span className="flex items-center gap-2 text-base text-foreground"><Camera />Сфотографировать</span>}
         </Button>
+        <input ref={gallery} type="file" accept="image/*" hidden onChange={(e) => { const x = e.target.files?.[0]; if (x) void onPhoto(x); e.target.value = ""; }} />
+        <Button variant="outline" type="button" onClick={() => gallery.current?.click()} className="border-2 border-border bg-card text-foreground"><ImagePlus />Выбрать из галереи</Button>
         {busy === "ai" && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Розитта разглядывает вещь…</p>}
         <Input value={f.name} onChange={(e) => set({ name: e.target.value })} placeholder="Что это? Например: мятный комбинезон" />
         <p className="text-xs text-muted-foreground">Чьё</p>
@@ -233,7 +268,7 @@ function ClothDialog({ draft, people, cats, places, looks, d, token, onClose, on
 
 function Looks({ outfits, clothes, owner, onOpen }: { outfits: Outfit[]; clothes: Cloth[]; owner: string; onOpen: (o: Outfit) => void }) {
   const list = outfits.filter((o) => !owner || o.owner === owner);
-  if (!list.length) return <p className="rounded-lg border-2 border-dashed border-border p-6 text-center text-sm text-muted-foreground">Образов пока нет. Сфотографируйтесь в зеркале или разложите вещи, затем отметьте, что на фото.</p>;
+  if (!list.length) return <p className="rounded-lg border-2 border-dashed border-primary/60 bg-card p-5 text-center text-base text-foreground">Образов пока нет. Сфотографируйтесь в зеркале или разложите вещи, затем отметьте, что на фото.</p>;
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
       {list.map((o) => {

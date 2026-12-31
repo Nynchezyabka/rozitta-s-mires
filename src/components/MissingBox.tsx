@@ -22,5 +22,5 @@ export function MissingBox({ id, token }: { id: string; token: string }) {
     });
     return () => { active = false; };
   }, [id, token, qc, attempt]);
-  return <div className="space-y-4 py-10 text-center"><p className="text-muted-foreground">{status}</p><Button variant="outline" onClick={() => setAttempt((n) => n + 1)}>Повторить поиск</Button><p><Link to="/trash" className="text-primary underline">Проверить корзину этого дома</Link></p></div>;
+  return <div className="space-y-4 py-10 text-center"><p className="mx-auto w-fit rounded-2xl bg-card px-4 py-3 text-foreground">{status}</p><Button variant="outline" onClick={() => setAttempt((n) => n + 1)}>Повторить поиск</Button><p><Link to="/trash" className="text-primary underline">Проверить корзину этого дома</Link></p></div>;
 }

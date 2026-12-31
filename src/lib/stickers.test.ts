@@ -21,3 +21,17 @@ describe("wrapStickerItems", () => {
     expect(lines[2]?.text).toContain("+2");
   });
 });
+import { wrapStickerText } from "./stickers";
+
+describe("подпись сундука на наклейке", () => {
+  it("переносит свой текст по ширине и ничего не теряет", () => {
+    const lines = wrapStickerText("Детские мелочи разных размеров", 120, mono);
+    expect(lines.every((l) => mono(l) <= 120)).toBe(true);
+    expect(lines.join(" ")).toBe("Детские мелочи разных размеров");
+  });
+  it("делит слово, которое длиннее строки", () => {
+    const lines = wrapStickerText("Электромясорубка", 50, mono);
+    expect(lines.join("")).toBe("Электромясорубка");
+    expect(lines.every((l) => mono(l) <= 50)).toBe(true);
+  });
+});

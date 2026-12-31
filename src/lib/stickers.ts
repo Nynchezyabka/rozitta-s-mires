@@ -2,8 +2,8 @@ import QRCode from "qrcode";
 import frogSeal from "@/assets/rozitta.webp";
 import { jsPDF } from "jspdf";
 
-export type Sticker = { number: number; groupName: string; color: string; icon: string; url?: string | undefined; items?: string[]; photo?: string | null };
-export type StickerContent = "number" | "list" | "photo";
+export type Sticker = { number: number; groupName: string; color: string; icon: string; url?: string | undefined; items?: string[]; photo?: string | null; text?: string | null };
+export type StickerContent = "number" | "list" | "photo" | "text";
 export const MAX_CUSTOM_MM = 200;
 
 /** Short QR address: /b/<id> (redirects to the chest). Fewer characters = bigger modules on tiny labels. */
@@ -125,6 +125,28 @@ export function wrapStickerItems(items: string[], maxW: number, maxLines: number
   return lines;
 }
 
+/** Breaks a hand-written caption into lines no wider than maxW; a word longer than a line is split, nothing is dropped. */
+export function wrapStickerText(text: string, maxW: number, measure: (text: string) => number): string[] {
+  const lines: string[] = [];
+  for (const paragraph of text.split(/\n+/)) {
+    let current = "";
+    for (let word of paragraph.trim().split(/\s+/).filter(Boolean)) {
+      const candidate = current ? `${current} ${word}` : word;
+      if (measure(candidate) <= maxW) { current = candidate; continue; }
+      if (current) lines.push(current);
+      while (word.length > 1 && measure(word) > maxW) {
+        let cut = word.length - 1;
+        while (cut > 1 && measure(word.slice(0, cut)) > maxW) cut--;
+        lines.push(word.slice(0, cut));
+        word = word.slice(cut);
+      }
+      current = word;
+    }
+    if (current) lines.push(current);
+  }
+  return lines;
+}
+
 /** Draws one sticker on a canvas (handles Cyrillic, which jsPDF's built-in fonts lack). Sizes scale with the label. */
 export async function drawSticker(s: Sticker, wMm: number, hMm: number, style: StickerStyle = "brand", content: StickerContent = "number") {
   await fontsReady();
@@ -161,7 +183,8 @@ export async function drawSticker(s: Sticker, wMm: number, hMm: number, style: S
   const label = `№${s.number}`;
   const extra = content === "list" ? (s.items ?? []).filter(Boolean) : [];
   const photo = content === "photo" && s.photo ? await loadImg(s.photo).catch(() => null) : null;
-  const numberInBand = extra.length > 0 || !!photo;
+  const caption = content === "text" ? (s.text ?? "").trim() : "";
+  const numberInBand = extra.length > 0 || !!photo || !!caption;
   const bandInnerW = leftW - pad * 2;
   let titleMaxW = bandInnerW;
   if (numberInBand) {
@@ -213,6 +236,28 @@ export async function drawSticker(s: Sticker, wMm: number, hMm: number, style: S
       const ln = lines[i]!;
       x.fillText(ln.text, pad + (ln.indent ? indentX : 0), top + lineH * (i + 0.5));
     }
+  } else if (caption) {
+    // The largest size at which the whole caption fits; at the smallest size the tail is cut with "…".
+    const measure = (t: string) => x.measureText(t).width;
+    const minSize = Math.max(12, body * 0.09);
+    let size = Math.min(body * 0.42, numW * 0.22);
+    let lines: string[] = [];
+    for (;;) {
+      x.font = `700 ${size}px ${FONT}, sans-serif`;
+      lines = wrapStickerText(caption, numW, measure);
+      if (lines.length * size * 1.2 <= body || size <= minSize) break;
+      size = Math.max(minSize, size * 0.92);
+    }
+    const lineH = size * 1.2;
+    const maxLines = Math.max(1, Math.floor(body / lineH));
+    if (lines.length > maxLines) {
+      lines = lines.slice(0, maxLines);
+      let last = lines[maxLines - 1] ?? "";
+      while (last.length > 1 && measure(`${last}…`) > numW) last = last.slice(0, -1);
+      lines[maxLines - 1] = `${last}…`;
+    }
+    const startY = top + (body - lines.length * lineH) / 2;
+    lines.forEach((ln, i) => x.fillText(ln, pad, startY + lineH * (i + 0.5)));
   } else if (photo) {
     const bw = numW, bh = body - pad / 4;
     const r = Math.max(bw / photo.width, bh / photo.height);

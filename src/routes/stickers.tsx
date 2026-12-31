@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToken } from "@/lib/household";
-import { getClothes } from "@/lib/store";
+import { getClothes, saveBox } from "@/lib/store";
 import { boxContents } from "@/lib/box-actions";
 import { toast } from "sonner";
 import { Download, ImageDown, Printer } from "lucide-react";
@@ -51,6 +51,20 @@ function Stickers({ d }: { d: HouseholdData }) {
   const [content, setContent] = useState<StickerContent>("number");
   const [host, setHost] = useState("");
   useEffect(() => setHost(location.hostname), []);
+  const qc = useQueryClient();
+  /** Captions typed here: printed at once, written to the chest when the field is left. */
+  const [captions, setCaptions] = useState<Record<string, string>>({});
+  const captionOf = (b: HouseholdData["boxes"][number]) => captions[b.id] ?? b.note ?? "";
+  const saveCaption = async (b: HouseholdData["boxes"][number]) => {
+    const text = (captions[b.id] ?? "").trim();
+    if (captions[b.id] === undefined || text === (b.note ?? "").trim()) return;
+    try {
+      const items = d.items.filter((i) => i.box_id === b.id).map((i) => ({ name: i.name, kind: i.kind, author: i.author, needs_review: i.needs_review, for_sale: i.for_sale ?? false, category: i.category }));
+      await saveBox({ data: { token: token ?? "", id: b.id, revision: b.revision, group_id: b.group_id, note: text, decide_by: b.decide_by, kid_size: b.kid_size, kid_season: b.kid_season, location: b.location, photos: b.photo_paths, items } });
+      await qc.invalidateQueries({ queryKey: ["household", token] });
+      toast.success(`Подпись сундука №${b.number} сохранена`);
+    } catch (e) { toast.error(`Подпись не сохранилась: ${(e as Error).message}`); }
+  };
   const gmap = Object.fromEntries(d.groups.map((g) => [g.id, g]));
   const toggle = (id: string) => setSel((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const base = FORMATS.find((f) => f.id === fid) ?? { id: "a4" as const, w: 92, h: 62 };
@@ -59,7 +73,7 @@ function Stickers({ d }: { d: HouseholdData }) {
   const list = (): Sticker[] =>
     d.boxes.filter((b) => sel.has(b.id)).map((b) => {
       const g = gmap[b.group_id ?? ""];
-      return { number: b.number, groupName: g?.name ?? "Без группы", color: g?.color ?? "#dddddd", icon: g?.icon ?? "📦", url: qr ? boxQrUrl(location.origin, b.id) : undefined, items: boxContents(b.id, d.items, wardrobe.data ?? []), photo: b.photo_url };
+      return { number: b.number, groupName: g?.name ?? "Без группы", color: g?.color ?? "#dddddd", icon: g?.icon ?? "📦", url: qr ? boxQrUrl(location.origin, b.id) : undefined, items: boxContents(b.id, d.items, wardrobe.data ?? []), photo: b.photo_url, text: captionOf(b) };
     });
   useEffect(() => {
     const first = list()[0];
@@ -68,7 +82,7 @@ function Stickers({ d }: { d: HouseholdData }) {
     drawSticker(first, fmt.w, fmt.h, style, content).then((u) => live && setPreview(u));
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fid, cw, ch, qr, sel, style, content, wardrobe.data, d]);
+  }, [fid, cw, ch, qr, sel, style, content, wardrobe.data, d, captions]);
   const run = async (fn: typeof stickersPdf) => {
     if (tooBig) { toast.error(`Слишком большая наклейка: максимум ${MAX_CUSTOM_MM}×${MAX_CUSTOM_MM} мм`); return; }
     setBusy(true);
@@ -85,7 +99,7 @@ function Stickers({ d }: { d: HouseholdData }) {
         {d.boxes.length > 0 && <span className="text-xs text-muted-foreground">{fmt.w}×{fmt.h} мм · выбрано {sel.size}</span>}
       </div>
       {d.boxes.length === 0 ? (
-        <p className="text-muted-foreground">Сначала соберите сундуки.</p>
+        <p className="rounded-2xl bg-card p-4 text-base text-foreground">Сначала соберите сундуки.</p>
       ) : (
         <>
           <div className="sticky top-14 z-10 -mx-1 rounded-2xl border border-border/60 bg-card/95 p-2.5 shadow-md backdrop-blur">
@@ -100,11 +114,22 @@ function Stickers({ d }: { d: HouseholdData }) {
           )}
           <div className="space-y-2.5 rounded-2xl bg-card p-3">
             <p className="text-xs font-medium text-muted-foreground">1. Содержимое</p>
-            <div className="grid grid-cols-3 gap-1.5">
-              {([["number", "№ Номер"], ["list", "📝 Список"], ["photo", "📷 Фото"]] as const).map(([id, l]) => (
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+              {([["number", "№ Номер"], ["text", "✏️ Подпись"], ["list", "📝 Список"], ["photo", "📷 Фото"]] as const).map(([id, l]) => (
                 <button key={id} onClick={() => setContent(id)} className={`rounded-xl px-2 py-2 text-sm ${content === id ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>{l}</button>
               ))}
             </div>
+            {content === "text" && (
+              <div className="space-y-2 border-l-2 border-primary pl-3">
+                <p className="text-sm">Свой короткий текст вместо списка вещей, например «Детское 0–6 мес». По нему сундук находится в поиске. Без подписи напечатается номер.</p>
+                {d.boxes.filter((b) => sel.has(b.id)).map((b) => (
+                  <label key={b.id} className="flex items-center gap-2 text-sm">
+                    <span className="w-12 shrink-0 font-display font-bold">№{b.number}</span>
+                    <Input value={captionOf(b)} maxLength={80} placeholder="Подпись сундука" aria-label={`Подпись сундука №${b.number}`} className="h-10" onChange={(e) => setCaptions((c) => ({ ...c, [b.id]: e.target.value }))} onBlur={() => void saveCaption(b)} />
+                  </label>
+                ))}
+              </div>
+            )}
             <label className="flex items-center justify-between pt-0.5 text-sm">
               <span>QR-код на наклейке</span>
               <Switch checked={qr} onCheckedChange={setQr} />

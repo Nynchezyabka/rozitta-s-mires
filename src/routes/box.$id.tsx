@@ -163,6 +163,7 @@ function BoxEdit({ d, token, id }: { d: HouseholdData; token: string; id: string
         </div>
         <div>
           <h1 className="font-display text-2xl font-bold">Сундук №{box.number}</h1>
+          {note.trim() && <p className="break-words font-medium">{note.trim()}</p>}
           <p className="text-sm text-muted-foreground">{items.length} вещей</p>
         </div>
       </div>
@@ -208,8 +209,9 @@ function BoxEdit({ d, token, id }: { d: HouseholdData; token: string; id: string
         <LocationPath value={place} />
       </section>
       <section className="space-y-2">
-        <h2 className="font-semibold">Заметка</h2>
-        <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Например: стоит в кладовке" />
+        <h2 className="font-semibold">Подпись сундука</h2>
+        <p className="text-sm text-foreground/80">Коротко, что внутри. Можно напечатать на наклейке вместо списка; по ней сундук находится в поиске.</p>
+        <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} placeholder="Например: детские мелочи 0–6 мес" />
       </section>
       <div className="sticky bottom-20 z-20 lg:bottom-4">
         <Button className={`h-14 w-full rounded-2xl text-base shadow-lg ${dirty ? "" : "opacity-90"}`} disabled={busy || offline || conflict} onClick={save}>

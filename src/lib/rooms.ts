@@ -21,33 +21,39 @@ import room_verandah from "@/assets/space-verandah.webp";
 import room_office from "@/assets/space-office.webp";
 import room_bedroom from "@/assets/space-bedroom.webp";
 import { searchWords } from "./search";
+import { spaceByKey, type Space } from "./spaces";
 
-/** A room groups chests by words found in their "Где стоит" text. `notes` links the old quick list. */
-export type Room = { key: string; title: string; icon: string; hint: string; img?: string; words: string[]; notes?: string };
+/** A room groups chests by words found in their "Где стоит" text. `notes` is the key of its list of things kept without a chest; six rooms keep the keys of the old quick lists. */
+export type Room = { key: string; title: string; icon: string; hint: string; img?: string; words: string[]; notes: string; starter?: string[] };
 
 export const ROOMS: Room[] = [
-  { key: "living", img: room_living, title: "Комната", icon: "🛋️", hint: "Диван, стеллажи, всё под рукой", words: ["комнат", "зал", "гостин", "диван"] },
+  { key: "living", img: room_living, title: "Комната", icon: "🛋️", hint: "Диван, стеллажи, всё под рукой", words: ["комнат", "зал", "гостин", "диван"], notes: "living", starter: ["Гладильная доска", "Пылесос", "Настольные игры"] },
   { key: "wardrobe", title: "Прихожая и шкафы", icon: "🚪", hint: "Одежда, пледы, сезонное", img: wardrobe, words: ["шкаф", "кладов", "гардероб", "антресол", "коридор", "прихож"], notes: "wardrobe" },
   { key: "kitchen", title: "Кухня", icon: "❄️", hint: "Посуда, запасы, морозилка", img: fridge, words: ["кухн", "холодил", "морозил", "буфет"], notes: "fridge" },
   { key: "library", title: "Книги", icon: "📚", hint: "Книги, журналы, комиксы", img: library, words: ["библиот", "книж", "книг"], notes: "library" },
-  { key: "office", title: "Кабинет", icon: "🖋️", hint: "Рабочий стол, папки, письменные принадлежности", img: room_office, words: ["кабинет", "рабочий стол", "письменный стол"] },
-  { key: "music", img: room_music, title: "Музыка и пластинки", icon: "📻", hint: "Винил, кассеты, диафильмы, видео", words: ["фонотек", "винил", "пластин", "граммоф", "проигрыв", "стеллаж с музык", "музык"] },
-  { key: "memory", img: room_memory, title: "Фото и архив", icon: "🎞️", hint: "Фото, плёнки, письма, VHS", words: ["архив", "памят", "альбом"] },
-  { key: "workshop", img: room_workshop, title: "Мастерская", icon: "🛠️", hint: "Инструменты, ремонт, запчасти", words: ["мастерск", "инструмент", "верстак"] },
-  { key: "art", img: room_art, title: "Творчество и рукоделие", icon: "🎨", hint: "Краски, холсты, рукоделие", words: ["художеств", "творч", "мольберт", "рукодел", "студи"] },
-  { key: "bedroom", img: room_bedroom, title: "Спальня", icon: "🛏️", hint: "Постельное, пледы, тумбочки", words: ["спальн"] },
-  { key: "kids", img: room_kids, title: "Детская", icon: "🧸", hint: "Игрушки, одежда на вырост", words: ["детск"] },
-  { key: "garage", img: room_garage, title: "Гараж", icon: "🚗", hint: "Колёса, лыжи, сноуборд", words: ["гараж"] },
-  { key: "sport", img: room_sport, title: "Спорт и колёса", icon: "🚲", hint: "Велосипеды, лыжи, походное", words: ["спорт", "велосип", "тренаж", "походн"] },
-  { key: "beauty", img: room_beauty, title: "Ванная и косметика", icon: "🪞", hint: "Косметика, украшения, сумки", words: ["будуар", "ванн", "туалетн", "трюмо", "комод", "косметич", "шкатулк"] },
-  { key: "balcony", img: room_balcony, title: "Балкон и лоджия", icon: "🪴", hint: "Сезонное, банки, ящики", words: ["балкон", "лоджи"] },
-  { key: "dacha", img: room_shed, title: "Сарай", icon: "🏡", hint: "Садовое, погреб, удобрения", words: ["сара", "погреб", "подвал", "хозблок", "дач"] },
-  { key: "attic", img: room_attic, title: "Чердак", icon: "🕸️", hint: "Сундуки, старые вещи, сушёные травы", words: ["чердак", "мансард", "под крыш"] },
-  { key: "verandah", img: room_verandah, title: "Веранда", icon: "🫖", hint: "Самовар, варенье, дачная посуда", words: ["веранд", "террас", "крыльц"] },
+  { key: "office", title: "Кабинет", icon: "🖋️", hint: "Рабочий стол, папки, письменные принадлежности", img: room_office, words: ["кабинет", "рабочий стол", "письменный стол"], notes: "office", starter: ["Принтер", "Папки с бумагами", "Зарядки"] },
+  { key: "music", img: room_music, title: "Музыка и пластинки", icon: "📻", hint: "Винил, кассеты, диафильмы, видео", words: ["фонотек", "винил", "пластин", "граммоф", "проигрыв", "стеллаж с музык", "музык"], notes: "music", starter: ["Проигрыватель", "Колонки", "Гитара"] },
+  { key: "memory", img: room_memory, title: "Фото и архив", icon: "🎞️", hint: "Фото, плёнки, письма, VHS", words: ["архив", "памят", "альбом"], notes: "memory", starter: ["Фотоальбомы", "Диапроектор", "Коробка с письмами"] },
+  { key: "workshop", img: room_workshop, title: "Мастерская", icon: "🛠️", hint: "Инструменты, ремонт, запчасти", words: ["мастерск", "инструмент", "верстак"], notes: "workshop", starter: ["Стремянка", "Дрель", "Ящик с инструментами"] },
+  { key: "art", img: room_art, title: "Творчество и рукоделие", icon: "🎨", hint: "Краски, холсты, рукоделие", words: ["художеств", "творч", "мольберт", "рукодел", "студи"], notes: "art", starter: ["Мольберт", "Швейная машинка", "Рулоны ткани"] },
+  { key: "bedroom", img: room_bedroom, title: "Спальня", icon: "🛏️", hint: "Постельное, пледы, тумбочки", words: ["спальн"], notes: "bedroom", starter: ["Запасные подушки", "Гладильная доска", "Увлажнитель"] },
+  { key: "kids", img: room_kids, title: "Детская", icon: "🧸", hint: "Игрушки, одежда на вырост", words: ["детск"], notes: "kids", starter: ["Коляска", "Самокат", "Санки"] },
+  { key: "garage", img: room_garage, title: "Гараж", icon: "🚗", hint: "Колёса, лыжи, сноуборд", words: ["гараж"], notes: "garage", starter: ["Зимние шины", "Домкрат", "Насос"] },
+  { key: "sport", img: room_sport, title: "Спорт и колёса", icon: "🚲", hint: "Велосипеды, лыжи, походное", words: ["спорт", "велосип", "тренаж", "походн"], notes: "sport", starter: ["Велосипед", "Лыжи", "Гантели"] },
+  { key: "beauty", img: room_beauty, title: "Ванная и косметика", icon: "🪞", hint: "Косметика, украшения, сумки", words: ["будуар", "ванн", "туалетн", "трюмо", "комод", "косметич", "шкатулк"], notes: "beauty", starter: ["Фен", "Сушилка для белья", "Весы"] },
+  { key: "balcony", img: room_balcony, title: "Балкон и лоджия", icon: "🪴", hint: "Сезонное, банки, ящики", words: ["балкон", "лоджи"], notes: "balcony", starter: ["Сушилка", "Складные стулья", "Пустые банки"] },
+  { key: "dacha", img: room_shed, title: "Сарай", icon: "🏡", hint: "Садовое, погреб, удобрения", words: ["сара", "погреб", "подвал", "хозблок", "дач"], notes: "dacha", starter: ["Лопаты и грабли", "Газонокосилка", "Шланг"] },
+  { key: "attic", img: room_attic, title: "Чердак", icon: "🕸️", hint: "Сундуки, старые вещи, сушёные травы", words: ["чердак", "мансард", "под крыш"], notes: "attic", starter: ["Ёлка", "Чемоданы", "Раскладушка"] },
+  { key: "verandah", img: room_verandah, title: "Веранда", icon: "🫖", hint: "Самовар, варенье, дачная посуда", words: ["веранд", "террас", "крыльц"], notes: "verandah", starter: ["Самовар", "Плетёные кресла", "Корзины"] },
   { key: "plants", title: "Растения", icon: "🌿", hint: "Растения: полив и подкормка", img: plants, words: ["оранжер", "подоконник", "растен"], notes: "plants" },
   { key: "aid", title: "Аптечка", icon: "💊", hint: "Лекарства и пластыри", img: rozitta, words: ["аптечк", "лекарств"], notes: "aid" },
   { key: "other", title: "Всё остальное", icon: "🥬", hint: "Без комнаты", img: cabbage, words: [], notes: "home" },
 ];
+
+/** The room's list of things kept without a chest: an old quick list where one exists, otherwise the room itself. */
+export function roomNotes(room: Room): Space {
+  return spaceByKey(room.notes) ?? { key: room.notes, title: room.title, hint: room.hint, img: room.img ?? "", starter: room.starter ?? [] };
+}
 
 export const DEFAULT_ROOMS = ["living", "bedroom", "wardrobe", "kitchen", "library", "music", "workshop", "kids", "plants"];
 export const roomByKey = (k: string) => ROOMS.find((r) => r.key === k);

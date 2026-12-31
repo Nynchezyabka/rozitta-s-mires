@@ -191,7 +191,7 @@ function Home({ d }: { d: HouseholdData }) {
       )}
 
       {query && hits.length === 0 && otherHits.length === 0 && clothHits.length === 0 && quickNoteHits.length === 0 && homeNoteHits.length === 0 && !wardrobePending && !wardrobeError && !notesPending && !notesError && !otherPending && !otherError && boxes.length === 0 && (
-        <div className="flex flex-col items-center gap-2 py-6 text-center text-muted-foreground">
+        <div className="flex flex-col items-center gap-2 rounded-2xl bg-card p-5 text-center text-base text-foreground">
           <img src={cabbage} alt="" className="pixel h-16 w-16" />
           Розитта перерыла всё болото — такого нет
         </div>
@@ -248,6 +248,7 @@ function Home({ d }: { d: HouseholdData }) {
                   {its.some((i) => i.needs_review) && <span className="rounded bg-warning/40 px-1.5 text-xs">проверить</span>}
                 </div>
                 <GroupChip g={g} />
+                {b.note?.trim() && <p className="line-clamp-2 break-words text-sm font-medium">{b.note.trim()}</p>}
                 {(b.for_sale || its.some((i) => i.for_sale)) && <span className="inline-block rounded-full bg-warning/20 px-2 py-1 text-xs text-warning">💰 {b.for_sale ? "На продажу целиком" : "Есть вещи на продажу"}</span>}
                 <LocationPath value={b.location} />
                 <DueBadge date={b.decide_by} />

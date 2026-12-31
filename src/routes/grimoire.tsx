@@ -132,7 +132,7 @@ function Notes({ d, token, noteId }: { d: HouseholdData; token: string; noteId: 
   return (
     <div className="space-y-3">
       <Button className="h-12 w-full" onClick={() => setEdit({ title: "", body: "" })}><Plus className="h-4 w-4" /> Новая заметка</Button>
-      {d.notes.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">🕸️ Пока пусто. Сюда — важное о доме: пароли, размеры фильтров, инструкции. Вещи без сундука записывайте в комнате на вкладке «Дом». Заметки видят все хранители ключей.</p>}
+      {d.notes.length === 0 && <p className="rounded-2xl border-2 border-dashed border-border bg-card p-4 text-center text-base text-foreground">🕸️ Пока пусто. Сюда — важное о доме: пароли, размеры фильтров, инструкции. Вещи без сундука записывайте в комнате на вкладке «Дом». Заметки видят все хранители ключей.</p>}
       {d.notes.map((n) => (
         <button key={n.id} onClick={() => setEdit({ id: n.id, title: n.title, body: n.body })} className="block w-full rounded-2xl bg-card p-4 text-left">
           <p className="font-semibold">{n.title || "Без названия"}</p>

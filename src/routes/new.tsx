@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { suggestTag } from "@/lib/tags";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Camera, ClipboardPaste, Copy, ImagePlus } from "lucide-react";
+import { Camera, ClipboardPaste, Copy, ImagePlus, PencilLine } from "lucide-react";
 import { toast } from "sonner";
 import { PhotoStrip } from "@/components/PhotoStrip";
 import { CreateGroup } from "@/components/CreateGroup";
@@ -70,6 +70,7 @@ function Wizard({ d, token }: { d: HouseholdData; token: string }) {
   const [kidSize, setKidSize] = useState("");
   const [kidSeason, setKidSeason] = useState("");
   const [place, setPlace] = useState(Route.useSearch().place ?? "");
+  const [caption, setCaption] = useState("");
   const [pasting, setPasting] = useState(false);
   const [newGroup, setNewGroup] = useState<string | null>(null);
   const createSuggested = async () => {
@@ -134,6 +135,7 @@ function Wizard({ d, token }: { d: HouseholdData; token: string }) {
     try {
       const img = await compressImage(f, local ? 1024 : undefined);
       const first = !photo;
+      if (photos.length >= MAX_PHOTOS) toast(`Снимок не сохранён: в сундуке уже ${MAX_PHOTOS} фото. Вещи с него добавятся в список.`);
       setPhotos((p) => (p.length < MAX_PHOTOS ? [...p, img] : p));
       const key = getAiKey();
       const r = isAiConfigured()
@@ -163,7 +165,7 @@ function Wizard({ d, token }: { d: HouseholdData; token: string }) {
   const save = async () => {
     setBusy(true);
     try {
-      const r = await saveBox({ data: { token, group_id: groupId, photos, items, decide_by: decideBy || null, kid_size: isClothingGroup(group) ? kidSize : null, kid_season: isClothingGroup(group) ? kidSeason : null, location: place } });
+      const r = await saveBox({ data: { token, group_id: groupId, note: caption.trim(), photos, items, decide_by: decideBy || null, kid_size: isClothingGroup(group) ? kidSize : null, kid_season: isClothingGroup(group) ? kidSeason : null, location: place } });
       await qc.invalidateQueries({ queryKey: ["household", token] });
       sfx.key();
       toast.success("Сундучок заперт на волшебный ключ");
@@ -175,7 +177,7 @@ function Wizard({ d, token }: { d: HouseholdData; token: string }) {
   };
 
   const group = d.groups.find((g) => g.id === groupId);
-  const dirty = !busy && (!!photo || items.some((i) => i.name.trim()) || !!pasted.trim());
+  const dirty = !busy && (!!photo || items.some((i) => i.name.trim()) || !!pasted.trim() || !!caption.trim());
   const blocker = useBlocker({ shouldBlockFn: () => dirty, enableBeforeUnload: () => dirty, withResolver: true });
 
   return (
@@ -212,32 +214,31 @@ function Wizard({ d, token }: { d: HouseholdData; token: string }) {
               <Button variant="secondary" className="w-full rounded-2xl" onClick={copyPrompt}><Copy className="h-4 w-4" /> Скопировать подсказку для ИИ</Button>
               <Textarea value={pasted} onChange={(e) => setPasted(e.target.value)} rows={10} placeholder={"Полотенца, 4 шт\nФен"} className="text-base" />
               <Button className="h-14 w-full rounded-2xl text-base" onClick={applyPasted}>Разобрать список</Button>
-              <button className="w-full text-sm text-muted-foreground" onClick={() => setPasting(false)}>← назад</button>
+              <button className="w-full py-2 text-base text-foreground underline" onClick={() => setPasting(false)}>← назад</button>
             </div>
           ) : (
-            <div className={`flex gap-2 ${aiReady ? "flex-col" : "flex-col-reverse"}`}>
-              <div className="flex flex-col gap-2">
-                <Button variant={aiReady ? "default" : "secondary"} className={`${aiReady ? "h-20 text-lg" : "h-14"} w-full rounded-3xl font-display`} disabled={busy} onClick={() => fileRef.current?.click()}>
-                  <Camera className="h-6 w-6" /> {busy ? (local ? "Модель думает…" : "Смотрю, что внутри…") : "Снять на камеру"}
-                </Button>
-                <Button variant="ghost" className="h-12 w-full rounded-2xl border border-dashed border-border text-base" disabled={busy} onClick={() => galleryRef.current?.click()}>
-                  <ImagePlus className="h-5 w-5" /> Выбрать фото из галереи
-                </Button>
-              </div>
-              <Button variant={aiReady ? "secondary" : "default"} className={`${aiReady ? "h-14" : "h-20 text-lg"} w-full rounded-3xl font-display`} disabled={busy} onClick={() => setPasting(true)}>
-                <ClipboardPaste className="h-6 w-6" /> Вставить список
-              </Button>
+            <div className="flex flex-col gap-2">
+              {([
+                { id: "camera", icon: <Camera className="h-6 w-6" />, label: busy ? (local ? "Модель думает…" : "Смотрю, что внутри…") : "Снять на камеру", run: () => fileRef.current?.click() },
+                { id: "gallery", icon: <ImagePlus className="h-6 w-6" />, label: "Выбрать фото из галереи", run: () => galleryRef.current?.click() },
+                { id: "paste", icon: <ClipboardPaste className="h-6 w-6" />, label: "Вставить список", run: () => setPasting(true) },
+                { id: "manual", icon: <PencilLine className="h-6 w-6" />, label: "Без фото, вписать вручную", run: () => setStep(2) },
+              ] as const).map((o) => {
+                const main = o.id === (aiReady ? "camera" : "paste");
+                return (
+                  <Button key={o.id} variant={main ? "default" : "outline"} disabled={busy} onClick={o.run}
+                    className={`h-14 w-full justify-start gap-3 rounded-2xl px-4 text-base ${main ? "font-semibold" : "border-2 border-border bg-card text-foreground hover:bg-secondary hover:text-secondary-foreground"}`}>
+                    {o.icon} {o.label}
+                  </Button>
+                );
+              })}
             </div>
           )}
-          <button className="w-full text-center text-sm text-muted-foreground underline" onClick={() => setStep(2)}>
-            Без фото, вписать вручную
-          </button>
         </div>
       )}
       {step === 2 && (
         <div className="space-y-4">
           <h1 className="font-display text-2xl font-bold">Всё верно?</h1>
-          {photo && <img src={photo} alt="" className="max-h-56 w-full rounded-2xl object-cover" />}
           <PhotoStrip value={photos} onChange={setPhotos} />
           <div className="flex gap-2">
             <Button variant="secondary" className="h-12 flex-1 rounded-2xl" disabled={busy} onClick={() => fileRef.current?.click()}>
@@ -270,15 +271,20 @@ function Wizard({ d, token }: { d: HouseholdData; token: string }) {
           {isClothingGroup(group) && <KidsPicker size={kidSize} season={kidSeason} onSize={setKidSize} onSeason={setKidSeason} />}
           <h2 className="font-semibold">Где стоит</h2>
           <LocationInput value={place} onChange={setPlace} known={d.boxes.map((b) => b.location)} />
+          <label className="block space-y-1">
+            <span className="font-semibold">Подпись сундука <span className="font-normal text-foreground/80">(необязательно)</span></span>
+            <Input value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={80} placeholder="Например: детские мелочи 0–6 мес" className="h-12" />
+            <span className="block text-sm text-foreground/80">Можно напечатать на наклейке вместо списка вещей.</span>
+          </label>
           <details className="rounded-2xl bg-card p-3" open={isLater(group) || !!decideBy}>
             <summary className="cursor-pointer text-sm font-medium">{isLater(group) ? "Решить до" : "Срок (необязательно)"}</summary>
             <Input type="date" value={decideBy} onChange={(e) => setDecideBy(e.target.value)} className="mt-2 h-12" />
           </details>
-          <p className="text-sm text-muted-foreground">Фото останется на этом устройстве. Отправка в облако — в «Копия и обновления»; сохранение списка требует связи.</p>
+          <p className="rounded-2xl bg-card p-3 text-sm text-foreground">Фото останется на этом устройстве. Отправка в облако — в «Копия и обновления»; сохранение списка требует связи.</p>
           <Button className="h-14 w-full rounded-2xl text-base" disabled={busy} onClick={save}>
             {busy ? "Сохраняю…" : "Запереть сундучок"}
           </Button>
-          <button className="w-full text-sm text-muted-foreground" onClick={() => setStep(2)}>
+          <button className="w-full rounded-2xl bg-card py-3 text-base text-foreground" onClick={() => setStep(2)}>
             ← назад к списку
           </button>
         </div>

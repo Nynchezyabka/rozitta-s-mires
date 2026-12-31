@@ -37,7 +37,7 @@ function Trash({ token }: { token: string }) {
     {restored && <Link to="/box/$id" params={{ id: restored.id }} className="block text-primary underline">Открыть восстановленный сундук №{restored.number}</Link>}
     {isPending && <p role="status">Загружаю корзину…</p>}
     {error && <section role="alert" className="space-y-3 rounded-2xl bg-card p-4"><p className="font-semibold">Не получилось открыть корзину</p><p className="text-sm">{error.message}</p><Button variant="outline" onClick={() => void refetch()}>Повторить</Button></section>}
-    {!isPending && !error && !data.length && <p className="py-8 text-center text-muted-foreground">Нет удалённых сундуков.</p>}
+    {!isPending && !error && !data.length && <p className="rounded-2xl bg-card p-5 text-center text-base text-foreground">Нет удалённых сундуков.</p>}
     {data.map((b) => <div key={b.id} className="flex flex-wrap items-center gap-3 rounded-lg bg-card p-4">
       <div className="min-w-0 flex-1"><h2 className="font-semibold">Сундук №{b.number}</h2><p className="break-words text-sm text-muted-foreground">{b.location}</p><p className="line-clamp-2 text-sm">{b.note}</p><p className="text-xs text-muted-foreground">Удалён {new Date(b.deleted_at).toLocaleDateString("ru-RU")}</p></div>
       <Button variant="outline" disabled={busy} onClick={() => restore(b.id, b.number)}><Undo2 className="h-4 w-4" />Восстановить</Button>

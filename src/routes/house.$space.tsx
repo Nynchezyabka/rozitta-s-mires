@@ -6,8 +6,8 @@ import { ArrowLeft, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { spaceByKey, ago, type Space } from "@/lib/spaces";
-import { roomByKey, inRoom, roomTitle, useRoomNames, type Room } from "@/lib/rooms";
+import { ago, type Space } from "@/lib/spaces";
+import { roomByKey, roomNotes, inRoom, roomTitle, useRoomNames, type Room } from "@/lib/rooms";
 import type { HouseholdData } from "@/lib/household";
 import { Plus } from "lucide-react";
 import { deleteThing, markThing, saveThing } from "@/lib/store";
@@ -32,16 +32,16 @@ function RoomPage({ r, d, token }: { r: Room; d: HouseholdData; token: string })
   const [names] = useRoomNames();
   const title = roomTitle(r, names);
   const boxes = inRoom(r, d.boxes, names);
-  const notes = r.notes ? spaceByKey(r.notes) : undefined;
+  const notes = roomNotes(r);
   const group = (id: string | null) => d.groups.find((g) => g.id === id);
   return (
     <div className="space-y-4 pt-2">
-      <Link to="/house" className="inline-flex items-center gap-1 text-sm text-muted-foreground"><ArrowLeft className="h-4 w-4" />Все комнаты</Link>
+      <Link to="/house" className="inline-flex items-center gap-1 rounded-full bg-card px-3 py-1.5 text-sm text-foreground"><ArrowLeft className="h-4 w-4" />Все комнаты</Link>
       <div className="flex items-center gap-3">
         {r.img ? <img src={r.img} alt="" width={640} height={640} fetchPriority="high" className="pixel h-20 w-20 shrink-0 object-contain" /> : <span className="text-5xl" aria-hidden>{r.icon}</span>}
         <div className="min-w-0">
           <h1 className="font-display text-base leading-snug text-primary">{title}</h1>
-          <p className="text-sm text-muted-foreground">{r.hint}</p>
+          <p className="text-sm text-foreground/85">{r.hint}</p>
         </div>
       </div>
       <section className="space-y-2">
@@ -52,10 +52,14 @@ function RoomPage({ r, d, token }: { r: Room; d: HouseholdData; token: string })
             <span className="min-w-0 flex-1"><span className="block font-semibold">№{b.number} · {group(b.group_id)?.name ?? "Без группы"}</span><span className="block truncate text-xs text-muted-foreground">{b.location || "место не указано"}</span></span>
           </Link>
         ))}
-        {!boxes.length && <p className="text-sm text-muted-foreground">Пока нет. {r.words[0] ? `Напишите в «Где стоит», например, «${title}».` : ""}</p>}
-        {r.key !== "other" && <Button asChild variant="outline" className="h-11 w-full"><Link to="/new" search={{ place: title }}><Plus />Новый сундук сюда</Link></Button>}
+        {!boxes.length && <p className="rounded-2xl bg-card p-3 text-base text-foreground">{r.key === "other" ? "Сундуков без комнаты нет." : "Здесь пока нет сундуков."}</p>}
+        {r.key !== "other" && <Button asChild variant="outline" className="h-12 w-full border-2 border-primary/60 bg-card text-base text-foreground"><Link to="/new" search={{ place: title }}><Plus />Новый сундук сюда</Link></Button>}
       </section>
-      {notes && <section className="space-y-2 border-t border-border pt-4"><h2 className="font-semibold">Вещи без сундука в этой комнате</h2><p className="text-xs text-muted-foreground">Например: стремянка за дверью, гладильная доска. Важные записи о доме — в «Хозяйственной тетради».</p><SpacePage s={notes} token={token} /></section>}
+      <section className="space-y-2 border-t border-border pt-4">
+        <h2 className="font-semibold">Вещи без сундука</h2>
+        <p className="rounded-2xl bg-card p-3 text-sm text-foreground">То, что стоит в комнате само по себе: стремянка за дверью, гладильная доска. Важные записи о доме — в «Хозяйственной тетради».</p>
+        <SpacePage s={notes} token={token} />
+      </section>
     </div>
   );
 }
@@ -96,7 +100,7 @@ function SpacePage({ s, token }: { s: Space; token: string }) {
       </form>
       {unused.length > 0 && (
         <div className="flex flex-wrap gap-2">
-          <span className="w-full text-xs text-muted-foreground">Подсказки в один тап:</span>
+          <span className="w-full text-sm text-foreground">Подсказки в один тап:</span>
           {unused.map((x) => <button key={x} onClick={() => add(x)} className="rounded-full bg-secondary px-3 py-1 text-sm text-secondary-foreground">+ {x}</button>)}
         </div>
       )}
@@ -105,7 +109,7 @@ function SpacePage({ s, token }: { s: Space; token: string }) {
           <li key={x.id} id={`quick-note-${x.id}`} tabIndex={-1} className={`scroll-mt-24 rounded-2xl bg-card p-3 ${hash.replace(/^#/, "") === `quick-note-${x.id}` ? "ring-2 ring-primary" : ""}`}>
             <div className="flex items-center gap-2">
               <span className="flex-1 font-semibold">{x.title}</span>
-              <button aria-label="Удалить" onClick={() => del(x.id)} className="text-muted-foreground"><Trash2 className="h-4 w-4" /></button>
+              <button aria-label="Удалить" onClick={() => del(x.id)} className="text-foreground/80"><Trash2 className="h-4 w-4" /></button>
             </div>
             {s.plants && (
               <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
@@ -115,7 +119,7 @@ function SpacePage({ s, token }: { s: Space; token: string }) {
             )}
           </li>
         ))}
-        {!list.length && <li className="py-6 text-center text-sm text-muted-foreground">Пока пусто. Розитта ждёт первую запись 🐸</li>}
+        {!list.length && <li className="rounded-2xl border-2 border-dashed border-border bg-card p-4 text-center text-base text-foreground">Пока пусто. Розитта ждёт первую запись 🐸</li>}
       </ul>
     </div>
   );

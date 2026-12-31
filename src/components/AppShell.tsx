@@ -218,7 +218,7 @@ export function AppShell({ children, garden = false, local }: { children?: (d: N
       <main className={`relative z-[1] mx-auto px-4 ${garden ? "max-w-2xl" : "lg:max-w-6xl lg:px-8"}`}>
         {offline && <div role="status" className="my-3 border-l-4 border-warning bg-card p-3 text-sm text-foreground">Нет связи — только чтение.{savedAt ? ` Копия на ${new Date(savedAt).toLocaleString("ru-RU")}.` : " Показаны последние загруженные данные."}</div>}
         {local}
-        {!local && isLoading && <p className="py-10 text-center text-muted-foreground">Загружаю…</p>}
+        {!local && isLoading && <p className="mx-auto my-10 w-fit rounded-2xl bg-card px-5 py-3 text-center text-foreground">Загружаю…</p>}
         {!local && error && <p className="py-10 text-center text-destructive">{(error as Error).message}</p>}
         {!local && data && children?.(data, token)}
       </main>

@@ -7,3 +7,7 @@
 
 - Sale marks use token-checked dedicated RPCs; single-item sales leave the chest intact. Keep item marks through full-list saves and both installation SQL paths. Why: retagging must not erase decluttering intent.
 - New-device restore remaps chest IDs once per import, preserves numbers and supports retries; shared-home access uses only exact house keys or join links. Why: copies cannot collide with the original home or mistake stickers for invitations.
+
+# Captions and room lists
+- Chest caption is `boxes.note`: printed by the sticker "text" mode and matched by search; no separate title column. Why: old clients and every full-chest writer already carry `note`.
+- Every room has a `notes` key for its list of things kept without a chest; legacy quick-list keys stay unchanged. Why: old entries keep their room and search links.

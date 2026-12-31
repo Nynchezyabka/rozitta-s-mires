@@ -19,6 +19,13 @@ describe("saving without waiting for photos", () => {
     expect(Object.values(batches[0]?.images ?? {})).toEqual(["data:image/jpeg;base64,YQ=="]);
     await clearLocalPhotos("save-photos");
   });
+  it("keeps ten photos of a chest and drops the eleventh", async () => {
+    mocks.rpc.mockReturnValue({ abortSignal: () => Promise.resolve({ data: { id: "ten-box", revision: 1 }, error: null }) });
+    const shots = Array.from({ length: 11 }, (_, i) => `data:image/jpeg;base64,${btoa(String(i))}`);
+    await saveBox({ data: { token: "ten-photos", group_id: null, items: [], photos: shots } });
+    expect((await listPhotos("ten-photos"))[0]?.paths).toHaveLength(10);
+    await clearLocalPhotos("ten-photos");
+  });
   it("never falls back to unprotected saving when the function is missing", async () => {
     mocks.rpc.mockReturnValue({ abortSignal: () => Promise.resolve({ data: null, error: { message: "Could not find public.k_save_box_checked in the schema cache" } }) });
     await expect(saveBox({ data: { token: "missing-function", group_id: null, items: [], photos: ["data:image/jpeg;base64,YQ=="] } })).rejects.toThrow("0013_box_revision_guard.sql");
