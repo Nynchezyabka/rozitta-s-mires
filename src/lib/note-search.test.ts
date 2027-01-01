@@ -12,6 +12,10 @@ describe("note search", () => {
   it("includes saved quick-note details", () => {
     expect(findQuickNotes([{ id: "d", title: "Шкатулка", space: "home", note: "Запасной ключ" }], "ключ").map((r) => r.note.id)).toEqual(["d"]);
   });
+  it("finds notes from newly supported rooms and opens that room", () => {
+    const notes = [{ id: "m", title: "Проигрыватель за шторой", space: "music" }];
+    expect(findQuickNotes(notes, "проигрыватель").map((r) => [r.note.id, r.room.key])).toEqual([["m", "music"]]);
+  });
   it("searches both title and body of household notes", () => {
     const notes = [{ id: "c", title: "Запасы", body: "Ключ от дачи на полке" }];
     expect(findHomeNotes(notes, "ключ дачи")).toEqual(notes);

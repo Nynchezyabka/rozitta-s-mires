@@ -166,7 +166,7 @@ function Wardrobe({ d, token }: { d: HouseholdData; token: string }) {
       )}
       </>}
 
-      <Button className="fixed bottom-24 right-6 z-40 h-14 rounded-full px-5 shadow-lg lg:bottom-6" onClick={() => tab === "looks" ? setLook({ name: "", owner, cloth_ids: [] }) : openDraft(blank())}><Plus className="mr-1" />{tab === "looks" ? "Образ" : "Вещь"}</Button>
+      {tab === "looks" && <Button className="fixed bottom-24 right-6 z-40 h-14 rounded-full px-5 shadow-lg lg:bottom-6" onClick={() => setLook({ name: "", owner, cloth_ids: [] })}><Plus className="mr-1" />Образ</Button>}
 
       {draft && <ClothDialog draft={draft} recognize={recognize} people={people} cats={cats} places={places} looks={outfits.filter((o) => draft.id && o.cloth_ids.includes(draft.id)).map((o) => o.name || "Без названия")} d={d} token={token} onClose={() => setDraft(null)} onSaved={refresh} />}
       {look && <LookDialog look={look} clothes={clothes} people={people} token={token} onClose={() => setLook(null)} onSaved={refreshLooks} />}
