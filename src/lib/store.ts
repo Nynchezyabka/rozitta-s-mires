@@ -198,6 +198,14 @@ export async function restoreBox({ data }: { data: Tok & { id: string } }) {
   return { ok: true };
 }
 
+/** Atomic deletion: the database rejects live chests and IDs outside this home's trash. */
+export async function purgeBoxes({ data }: { data: Tok & { ids: string[] } }) {
+  if (!data.ids.length) return 0;
+  const count = await rpc<number>("k_purge_boxes", { _token: data.token, _ids: [...new Set(data.ids)] });
+  await Promise.all(data.ids.map((id) => removePhotos(data.token, id)));
+  return count;
+}
+
 export type TrashedBox = { id: string; number: number; note: string | null; location: string | null; deleted_at: string };
 export async function getTrash({ data }: { data: Tok }): Promise<TrashedBox[]> {
   return (await rpc<TrashedBox[]>("k_trash", { _token: data.token })) ?? [];

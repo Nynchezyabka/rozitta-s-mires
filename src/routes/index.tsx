@@ -1,3 +1,4 @@
+import { BoxCard } from "@/components/BoxCard";
 import { tagColor } from "@/lib/tags";
 import { normSearch, matchesAll } from "@/lib/search";
 import { DueBadge, LocationPath } from "@/components/BoxBits";
@@ -239,7 +240,7 @@ function Home({ d }: { d: HouseholdData }) {
           const clothingCount = currentClothes.filter((c) => c.box_id === b.id).length;
           const contents = boxContents(b.id, d.items, currentClothes);
           return (
-            <Link key={b.id} to="/box/$id" params={{ id: b.id }} className="overflow-hidden rounded-2xl bg-card shadow-sm">
+            <BoxCard key={b.id} token={token ?? ""} id={b.id} number={b.number} className="block overflow-hidden rounded-2xl bg-card shadow-sm">
               <div className="h-2" style={{ backgroundColor: g?.color ?? "transparent" }} />
               {b.photo_url ? <img src={b.photo_url} alt="" className="aspect-[4/3] w-full object-cover" /> : <div className="flex aspect-[4/3] items-center justify-center bg-muted text-4xl">{g?.icon ?? "🐸"}</div>}
               <div className="space-y-1 p-3">
@@ -255,7 +256,7 @@ function Home({ d }: { d: HouseholdData }) {
                 {clothingCount > 0 && <p className="text-xs text-muted-foreground">{its.length > 0 ? `Предметы: ${its.length} · ` : ""}👗 Одежда: {clothingCount}</p>}
                 <p className="line-clamp-2 text-sm text-muted-foreground">{contents.join(", ") || (wardrobes[0]?.isPending ? "Проверяю содержимое…" : wardrobes[0]?.isError ? "Гардероб не удалось проверить" : "Пусто")}</p>
               </div>
-            </Link>
+            </BoxCard>
           );
         })}
       </section>

@@ -1,3 +1,4 @@
+import { BoxCard } from "@/components/BoxCard";
 import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -47,10 +48,10 @@ function RoomPage({ r, d, token }: { r: Room; d: HouseholdData; token: string })
       <section className="space-y-2">
         <h2 className="font-semibold">Сундуки здесь</h2>
         {boxes.map((b) => (
-          <Link key={b.id} to="/box/$id" params={{ id: b.id }} className="flex items-center gap-3 rounded-2xl bg-card p-3">
+          <BoxCard key={b.id} token={token} id={b.id} number={b.number} className="flex min-h-16 items-center gap-3 rounded-2xl bg-card p-3 pr-16">
             <span className="text-2xl" aria-hidden>{group(b.group_id)?.icon ?? "📦"}</span>
             <span className="min-w-0 flex-1"><span className="block font-semibold">№{b.number} · {group(b.group_id)?.name ?? "Без группы"}</span><span className="block truncate text-xs text-muted-foreground">{b.location || "место не указано"}</span></span>
-          </Link>
+          </BoxCard>
         ))}
         {!boxes.length && <p className="rounded-2xl bg-card p-3 text-base text-foreground">{r.key === "other" ? "Сундуков без комнаты нет." : "Здесь пока нет сундуков."}</p>}
         {r.key !== "other" && <Button asChild variant="outline" className="h-12 w-full border-2 border-primary/60 bg-card text-base text-foreground"><Link to="/new" search={{ place: title }}><Plus />Новый сундук сюда</Link></Button>}

@@ -442,6 +442,10 @@ export type Database = {
         Returns: number
       }
       k_outfits: { Args: { _token: string }; Returns: Json }
+      k_purge_boxes: {
+        Args: { _ids: string[]; _token: string }
+        Returns: number
+      }
       k_rename: { Args: { _name: string; _token: string }; Returns: undefined }
       k_save_box: {
         Args: { _box: Json; _items: Json; _token: string }

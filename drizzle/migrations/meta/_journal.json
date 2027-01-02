@@ -134,6 +134,13 @@
       "when": 1798703074067,
       "tag": "0018_ten_box_photos",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798856796417,
+      "tag": "0019_purge_selected_trash",
+      "breakpoints": true
     }
   ]
 }

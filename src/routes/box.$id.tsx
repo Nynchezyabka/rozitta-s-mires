@@ -1,10 +1,11 @@
+import { BoxDeleteButton } from "@/components/BoxDelete";
 import { DueBadge, LocationPath } from "@/components/BoxBits";
 import { createFileRoute, Link, useNavigate, useBlocker } from "@tanstack/react-router";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { MapPin, Trash2 } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { BoxClothes } from "@/components/ClothStorage";
 import { MissingBox } from "@/components/MissingBox";
@@ -18,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { type HouseholdData } from "@/lib/household";
-import { deleteBox, restoreBox, saveBox, moveBox, getHousehold } from "@/lib/store";
+import { saveBox, moveBox, getHousehold } from "@/lib/store";
 import { BoxConflictError } from "@/lib/box-conflict";
 import { SaleControls } from "@/components/SaleControls";
 import { useOffline } from "@/lib/use-offline";
@@ -138,6 +139,7 @@ function BoxEdit({ d, token, id }: { d: HouseholdData; token: string; id: string
         {room && <><span aria-hidden className="text-muted-foreground">›</span><Link to="/house/$space" params={{ space: room.key }} className="text-primary hover:underline">{roomTitle(room, roomNames)}</Link></>}
         <span aria-hidden className="text-muted-foreground">›</span><span aria-current="page">Сундук №{box.number}</span>
       </nav>
+      <BoxDeleteButton token={token} id={id} number={box.number} onDeleted={() => nav({ to: "/", ignoreBlocker: true })} />
       {conflict && <section role="alert" className="space-y-3 border-l-4 border-warning bg-card p-3">
         <p className="font-semibold">Этот сундук уже изменили</p>
         <p className="text-sm">Ваши правки остались здесь. Скопируйте их перед загрузкой свежей записи.</p>
@@ -230,27 +232,7 @@ function BoxEdit({ d, token, id }: { d: HouseholdData; token: string; id: string
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <button
-        className="flex w-full items-center justify-center gap-2 py-2 text-sm text-destructive"
-        onClick={async () => {
-          await deleteBox({ data: { token, id } });
-          await Promise.all([qc.invalidateQueries({ queryKey: ["household", token] }), qc.invalidateQueries({ queryKey: ["trash", token] })]);
-          nav({ to: "/" });
-          toast(`Сундук №${box.number} удалён`, {
-            duration: 7000,
-            action: {
-              label: "Вернуть",
-              onClick: async () => {
-                await restoreBox({ data: { token, id } });
-                await Promise.all([qc.invalidateQueries({ queryKey: ["household", token] }), qc.invalidateQueries({ queryKey: ["trash", token] })]);
-                toast.success("Возвращено");
-              },
-            },
-          });
-        }}
-      >
-        <Trash2 className="h-4 w-4" /> Удалить сундук
-      </button>
+
     </div>
   );
 }
